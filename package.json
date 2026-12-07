@@ -37,7 +37,7 @@
     "pnpm": ">=12.0.0"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
+    "@astrojs/sitemap": "^3.7.6",
     "@zachleat/snow-fall": "^1.0.3"
   }
 }
