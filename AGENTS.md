@@ -79,7 +79,7 @@ pnpm run clean                # Remove dist/
 ## Styling and design
 
 - Use separate component CSS files imported from their Astro components, with BEM class names.
-- Prefer Tailwind utilities through `@apply`. Use custom CSS for effects that need it, such as gradients and hard shadows.
+- Prefer Tailwind utilities through `@apply` (including built-in logical utilities like `px-*`, `py-*`, `pbs-*`, `pbe-*`, `mbs-*`, `mbe-*`, `start-*`, `end-*`, `inset-x-*`, `inset-y-*`). Use custom CSS only where Tailwind has no direct utility, such as gradients, hard shadows, `clamp()`, and container definitions.
 - Component CSS imports `@import '../styles/global.css' reference;` to access tokens.
 - Tailwind v4 is loaded via `@import 'tailwindcss'` and its Vite plugin. Do not add a legacy Tailwind config or `@astrojs/tailwind`.
 - Use a `0.25rem` spacing scale for padding, margins, and gaps. Small optical corrections and decorative offsets can differ when visually justified.

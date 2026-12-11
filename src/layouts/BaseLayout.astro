@@ -67,17 +67,15 @@ const canonicalUrl = new URL(
     <!-- No external stylesheet link; Tailwind v4 is bundled via global.css -->
   </head>
   <body class="base-layout__body">
-    <div class="base-layout__container">
-      <header class="base-layout__controls">
-        <a href="#main-content" class="base-layout__skip-link">
-          {t.skip_to_content}
-        </a>
-        <slot name="controls" />
-      </header>
-      <main data-testid="main" class="base-layout__main">
-        <slot />
-      </main>
-      <slot name="after-main" />
-    </div>
+    <header class="base-layout__controls">
+      <a href="#main-content" class="base-layout__skip-link">
+        {t.skip_to_content}
+      </a>
+      <slot name="controls" />
+    </header>
+    <main data-testid="main" class="base-layout__main">
+      <slot />
+    </main>
+    <slot name="after-main" />
   </body>
 </html>

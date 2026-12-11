@@ -29,7 +29,7 @@ const { current }: Props = Astro.props;
           </span>
         ) : (
           <a
-            class="lang-switcher__link"
+            class="lang-switcher__link control-highlight"
             href={code === defaultLocale ? '/' : `/${code}/`}
             lang={code}
             hreflang={code}

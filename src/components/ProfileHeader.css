@@ -59,7 +59,7 @@
   opacity: 0;
 }
 
-@media (max-width: 37.5em) {
+@media (width <= 37.5em) {
   .profile-header__tooltip {
     max-inline-size: min(16rem, calc(100vw - 3rem));
   }

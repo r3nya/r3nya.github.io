@@ -9,67 +9,45 @@
 }
 
 .base-layout__body {
-  @apply font-monocode antialiased;
-  overflow-wrap: break-word;
+  @apply mx-auto flex min-h-svh max-w-[51.5rem] flex-col px-8 py-6 font-monocode antialiased wrap-break-word;
+  container: page / inline-size;
 }
 
 .base-layout__skip-link {
-  @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:bg-surface focus:text-ink focus:px-3 focus:py-2;
-  z-index: 10;
-}
-
-.base-layout__container {
-  @apply mx-auto flex flex-col;
-  min-block-size: 100svh;
-  max-inline-size: 51.5rem;
-  padding-inline: 2rem;
-  padding-block: 1.5rem;
+  @apply sr-only z-10 focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:bg-surface focus:px-3 focus:py-2 focus:text-ink;
 }
 
 .base-layout__controls {
-  @apply flex items-center justify-between gap-2;
-  margin-block-end: 2.25rem;
-  min-block-size: 2.25rem;
+  @apply mbe-9 flex min-h-11 items-center justify-between gap-2;
 }
 
 .base-layout__main {
-  @apply flex flex-1 flex-col justify-center gap-6;
-  padding-block-end: 2.25rem;
+  @apply pbe-9 flex flex-1 flex-col justify-start gap-6;
 }
 
-@media (min-width: 37.5625em) {
+@media (width > 37.5em) {
   .base-layout__main {
-    @apply justify-start;
-    padding-block-start: 20svh;
+    padding-block-start: clamp(4svh, calc(100svh - 36rem), 20svh);
+    padding-block-end: clamp(1.5rem, calc(100svh - 36rem), 2.25rem);
   }
 }
 
-@media (min-width: 37.5625em) and (max-height: 40em) {
-  .base-layout__main {
-    padding-block-start: 4svh;
-    padding-block-end: 1.5rem;
-  }
-}
-
-@media (max-width: 37.5em) {
-  .base-layout__container {
-    padding: 1.25rem;
-    container: page / inline-size;
+@media (width <= 37.5em) {
+  .base-layout__body {
+    @apply p-5;
   }
 
   .base-layout__controls {
-    margin-block-end: 1.5rem;
+    @apply mbe-6;
   }
 
   .base-layout__main {
-    @apply flex-none justify-start;
-    padding-block-start: 3rem;
-    padding-block-end: 0;
+    @apply pbs-12 pbe-0 flex-none;
   }
 
   @container page (max-inline-size: 17rem) {
     .base-layout__main {
-      padding-block-start: 4.5rem;
+      @apply pbs-18;
     }
   }
 }
