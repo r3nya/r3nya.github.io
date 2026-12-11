@@ -17,15 +17,16 @@ const t = messages[locale];
 ---
 
 <BaseLayout title={t.title} lang={locale}>
-  <header slot="controls" class="base-layout__controls">
+  <Fragment slot="controls">
     <LangSwitcher current={locale} />
     <ThemeToggle label={t.dark_theme} />
-  </header>
-  <SnowFall pauseLabel={t.pause_snow} />
+  </Fragment>
   <ProfileHeader
     name={t.name}
     headline={t.headline}
     aliasLabel={t.alias_label}
+    headingId="main-content"
   />
   <SocialLinks links={t.links} label={t.social_links} />
+  <SnowFall slot="after-main" pauseLabel={t.pause_snow} />
 </BaseLayout>

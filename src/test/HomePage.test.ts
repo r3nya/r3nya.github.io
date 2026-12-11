@@ -26,19 +26,31 @@ describe('HomePage', () => {
       expect(html).toContain('"@context":"https://schema.org"');
       expect(html).not.toContain('http://schema.org');
 
-      expect(result.querySelector('header.base-layout__controls')).toBeTruthy();
-      const main = result.querySelector('main#main-content');
-      expect(main?.getAttribute('tabindex')).toBe('-1');
+      const controls = result.querySelector('header.base-layout__controls');
+      expect(controls).toBeTruthy();
+      const main = result.querySelector('main');
+      expect(main).toBeTruthy();
+      expect(main?.getAttribute('id')).toBeNull();
+      expect(main?.getAttribute('tabindex')).toBeNull();
       expect(main?.getAttribute('role')).toBeNull();
 
-      const skipLink = result.querySelector('.base-layout__skip-link');
+      const skipLink = controls?.querySelector('.base-layout__skip-link');
       expect(skipLink?.getAttribute('href')).toBe('#main-content');
       expect(skipLink?.textContent?.trim()).toBe(t.skip_to_content);
 
+      const profileHeader = result.querySelector('section.profile-header');
       expect(
-        result.querySelector('.profile-header__title')?.textContent?.trim(),
-      ).toBe(t.name);
-      const headline = result.querySelector('p.profile-header__headline');
+        Array.from(profileHeader?.children ?? []).map((el) => el.tagName),
+      ).toEqual(['HGROUP', 'SPAN']);
+
+      const heading = profileHeader?.querySelector(
+        'hgroup > h1#main-content.profile-header__title',
+      );
+      expect(heading?.getAttribute('tabindex')).toBe('-1');
+      expect(heading?.textContent?.trim()).toBe(t.name);
+      const headline = profileHeader?.querySelector(
+        'hgroup > p.profile-header__headline',
+      );
       expect(headline?.textContent?.trim()).toBe(t.headline);
       expect(headline?.querySelector('[aria-hidden="true"]')?.textContent).toBe(
         '👨‍💻',
@@ -49,9 +61,10 @@ describe('HomePage', () => {
       expect(nickname?.getAttribute('type')).toBe('button');
       expect(nickname?.getAttribute('tabindex')).toBeNull();
       expect(nickname?.getAttribute('aria-expanded')).toBe('false');
+      expect(nickname?.getAttribute('aria-describedby')).toBeNull();
       expect(nickname?.textContent?.trim()).toBe('r3nya');
 
-      const tooltipId = nickname?.getAttribute('aria-describedby');
+      const tooltipId = nickname?.getAttribute('aria-controls');
       const tooltip = result.querySelector(`[id="${tooltipId}"]`);
       expect(tooltip?.getAttribute('role')).toBe('tooltip');
       expect(tooltip?.textContent?.trim()).toBe(t.alias_label);

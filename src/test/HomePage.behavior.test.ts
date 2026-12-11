@@ -70,6 +70,7 @@ describe('HomePage browser behavior', (): void => {
     'respects reduced-motion preferences for snow',
     async (): Promise<void> => {
       const flake = home.snowFlakes.first();
+      expect(await home.main.locator('[data-snow-toggle]').count()).toBe(0);
       expect(await home.snowToggle.isVisible()).toBe(false);
       expect(await home.snowFall.isVisible()).toBe(false);
       expect(await home.snowFlakes.count()).toBe(0);
