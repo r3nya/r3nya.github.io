@@ -54,9 +54,7 @@ export class HomePageObject {
   }
 
   socialLink(index: number): Locator {
-    return this.page.locator(
-      `.social-links__item:nth-child(${index + 1}) .social-links__link`,
-    );
+    return this.socialLinks.nth(index);
   }
 
   navigation(name: string): Locator {

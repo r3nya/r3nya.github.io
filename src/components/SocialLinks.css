@@ -15,15 +15,15 @@
   translate: 0 0;
 }
 
-.social-links__item:nth-child(2) .social-links__link {
+.social-links__list > li:nth-child(4n + 2) .social-links__link {
   @apply bg-lavender;
 }
 
-.social-links__item:nth-child(3) .social-links__link {
+.social-links__list > li:nth-child(4n + 3) .social-links__link {
   @apply bg-peach;
 }
 
-.social-links__item:nth-child(4) .social-links__link {
+.social-links__list > li:nth-child(4n + 4) .social-links__link {
   @apply bg-pink;
 }
 
@@ -61,7 +61,7 @@
   font-size: 1.875rem;
 }
 
-@media (max-width: 37.5em) {
+@media (width <= 37.5em) {
   .social-links__link {
     @apply min-h-25;
   }
