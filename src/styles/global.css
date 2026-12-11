@@ -84,13 +84,13 @@
   }
 }
 
-:where(a, button, [tabindex]):focus-visible {
+:where(a:any-link, button, [tabindex]):focus-visible {
   outline: 3px solid var(--color-ink);
   outline-offset: 4px;
 }
 
 @media (forced-colors: active) {
-  :where(a, button, [tabindex]):focus-visible {
+  :where(a:any-link, button, [tabindex]):focus-visible {
     outline-color: Highlight;
   }
 }

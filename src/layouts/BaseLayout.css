@@ -14,7 +14,7 @@
 }
 
 .base-layout__skip-link {
-  @apply sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-surface focus:text-ink focus:px-3 focus:py-2;
+  @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:bg-surface focus:text-ink focus:px-3 focus:py-2;
   z-index: 10;
 }
 

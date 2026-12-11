@@ -6,20 +6,46 @@ interface Props {
   name: string;
   headline: string;
   aliasLabel?: string;
+  headingId?: string;
 }
 
-const { name, headline, aliasLabel = 'Also known as' }: Props = Astro.props;
+const {
+  name,
+  headline,
+  aliasLabel = 'Also known as',
+  headingId,
+}: Props = Astro.props;
 const headlineMatch = headline.match(
   /^(.*?)(\s+)(\p{Extended_Pictographic}(?:\u200D\p{Extended_Pictographic}|\uFE0F)*)$/u,
 );
 ---
 
-<header class="profile-header">
+<section class="profile-header">
+  <hgroup>
+    <h1
+      id={headingId}
+      tabindex={headingId ? '-1' : undefined}
+      class="profile-header__title"
+    >
+      {name}
+    </h1>
+    <p class="profile-header__headline">
+      {headlineMatch ? (
+        <>
+          {headlineMatch[1]}
+          {headlineMatch[2]}
+          <span aria-hidden="true">{headlineMatch[3]}</span>
+        </>
+      ) : (
+        headline
+      )}
+    </p>
+  </hgroup>
   <span class="profile-header__alias">
     <button
       type="button"
       class="profile-header__nickname"
-      aria-describedby="profile-alias-tooltip"
+      aria-controls="profile-alias-tooltip"
       aria-expanded="false"
     >
       {siteMeta.profile.username}
@@ -32,18 +58,6 @@ const headlineMatch = headline.match(
       {aliasLabel}
     </span>
   </span>
-  <h1 class="profile-header__title">{name}</h1>
-  <p class="profile-header__headline">
-    {headlineMatch ? (
-      <>
-        {headlineMatch[1]}
-        {headlineMatch[2]}
-        <span aria-hidden="true">{headlineMatch[3]}</span>
-      </>
-    ) : (
-      headline
-    )}
-  </p>
-</header>
+</section>
 
 <script src="../scripts/nickname-tooltip.ts"></script>
