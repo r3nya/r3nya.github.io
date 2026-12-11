@@ -24,7 +24,7 @@ const canonicalUrl = new URL(
 ---
 
 <!doctype html>
-<html lang={lang} data-lang={lang} class="base-layout">
+<html lang={lang} class="base-layout">
   <head>
     <meta charset="utf-8" />
     <title>{title}</title>
@@ -73,7 +73,7 @@ const canonicalUrl = new URL(
       </a>
       <slot name="controls" />
     </header>
-    <main data-testid="main" class="base-layout__main">
+    <main class="base-layout__main">
       <slot />
     </main>
     <slot name="after-main" />
