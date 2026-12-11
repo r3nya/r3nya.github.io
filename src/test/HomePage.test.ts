@@ -25,6 +25,13 @@ describe('HomePage', () => {
       );
       expect(html).toContain('"@context":"https://schema.org"');
       expect(html).not.toContain('http://schema.org');
+      const jsonLdScript = result.querySelector(
+        'script[type="application/ld+json"]',
+      );
+      const schema = JSON.parse(jsonLdScript?.textContent ?? '{}') as {
+        sameAs?: string[];
+      };
+      expect(schema.sameAs).toEqual(t.links.map((link) => link.url));
 
       const controls = result.querySelector('header.base-layout__controls');
       expect(controls).toBeTruthy();

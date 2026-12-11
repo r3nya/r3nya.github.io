@@ -10,7 +10,7 @@ interface Props {
 const { links, label }: Props = Astro.props;
 ---
 
-<nav class="social-links" aria-label={label} data-section="links">
+<nav class="social-links" aria-label={label}>
   <ul class="social-links__list">
     {links.map((link) => (
       <li>

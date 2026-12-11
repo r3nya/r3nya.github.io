@@ -17,8 +17,8 @@ export type Messages = {
   }[];
 };
 
-const commonLinks = {
-  github: { title: 'Github', url: 'https://github.com/r3nya' },
+export const commonLinks = {
+  github: { title: 'GitHub', url: 'https://github.com/r3nya' },
   linkedin: {
     title: 'LinkedIn',
     url: 'https://www.linkedin.com/in/r3nya',

@@ -1,12 +1,13 @@
 ---
 import { siteMeta } from '@/config/site';
+import { commonLinks } from '@/i18n/messages';
 
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: siteMeta.profile.name,
   url: Astro.site?.toString(),
-  sameAs: ['https://github.com/r3nya'],
+  sameAs: Object.values(commonLinks).map((link) => link.url),
   image: siteMeta.profile.avatar,
   jobTitle: 'Software Developer',
   gender: siteMeta.profile.gender,
