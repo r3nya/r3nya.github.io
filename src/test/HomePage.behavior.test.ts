@@ -344,7 +344,7 @@ describe('HomePage browser behavior', (): void => {
     'follows %s system theme, overrides manually, and reverts on second click',
     async (system: 'light' | 'dark'): Promise<void> => {
       const opposite = system === 'light' ? 'dark' : 'light';
-      const overrideHex = system === 'light' ? '#242424' : '#f4f1e8';
+      const overrideHex = system === 'light' ? '#252242' : '#9acdf7';
 
       await home.setMedia({ colorScheme: system });
       await expect
@@ -354,7 +354,7 @@ describe('HomePage browser behavior', (): void => {
         .toBe(String(system === 'dark'));
       expect(await home.getThemeAttr()).toBeNull();
       expect(await home.getColorSchemeMeta()).toBe('light dark');
-      expect(await home.getThemeColors()).toEqual(['#f4f1e8', '#242424']);
+      expect(await home.getThemeColors()).toEqual(['#9acdf7', '#252242']);
 
       if (system === 'dark') {
         expect(
@@ -362,13 +362,13 @@ describe('HomePage browser behavior', (): void => {
             (): string =>
               getComputedStyle(document.documentElement).backgroundColor,
           ),
-        ).toBe('rgb(36, 36, 36)');
+        ).toBe('rgb(37, 34, 66)');
         expect(
           await page.evaluate(
             (): string =>
               getComputedStyle(document.documentElement).backgroundImage,
           ),
-        ).toContain('246, 240, 223');
+        ).toContain('105, 64, 95');
       }
 
       // First click pins the opposite scheme and updates browser chrome metadata.
@@ -385,7 +385,7 @@ describe('HomePage browser behavior', (): void => {
       await home.toggleTheme();
       expect(await home.getThemeAttr()).toBeNull();
       expect(await home.getColorSchemeMeta()).toBe('light dark');
-      expect(await home.getThemeColors()).toEqual(['#f4f1e8', '#242424']);
+      expect(await home.getThemeColors()).toEqual(['#9acdf7', '#252242']);
 
       await home.setMedia({ colorScheme: opposite });
       await expect
@@ -449,6 +449,49 @@ describe('HomePage browser behavior', (): void => {
     }
   });
 
+  it('pauses the cat by keyboard and respects changes to reduced motion', async (): Promise<void> => {
+    const cat = page.getByRole('button', { name: 'Pause cat animation' });
+    expect(await cat.isDisabled()).toBe(true);
+    await home.setMedia({ reducedMotion: 'no-preference' });
+    await expect.poll((): Promise<boolean> => cat.isEnabled()).toBe(true);
+    await home.socialLink(3).focus();
+    await page.keyboard.press('Tab');
+    const tail = page.locator('.skyline__tail');
+    const state = (): Promise<string> =>
+      tail.evaluate(
+        (el: Element): string => getComputedStyle(el).animationPlayState,
+      );
+    expect(await state()).toBe('running');
+    await page.keyboard.press('Space');
+    expect(await cat.getAttribute('aria-pressed')).toBe('true');
+    expect(await state()).toBe('paused');
+    await page.keyboard.press('Enter');
+    expect(await state()).toBe('running');
+    await home.setMedia({ reducedMotion: 'reduce' });
+    await expect.poll((): Promise<boolean> => cat.isDisabled()).toBe(true);
+    expect(await home.hasCssAnimation('swish')).toBe(false);
+  });
+
+  it.each([
+    [320, 568],
+    [568, 320],
+    [390, 844],
+    [1920, 1080],
+    [3440, 1440],
+    [3840, 2160],
+  ])(
+    'keeps the skyline below contacts at %i × %i',
+    async (width: number, height: number): Promise<void> => {
+      await home.setViewport(width, height);
+      const cat = await page.locator('.skyline__cat').boundingBox();
+      const lastLink = await home.socialLink(3).boundingBox();
+      if (!cat || !lastLink) throw new Error('Missing cat or contact');
+      expect(cat.y).toBeGreaterThan(lastLink.y + lastLink.height);
+      expect(cat.y + cat.height).toBeLessThanOrEqual(height);
+      expect(await home.getOverflow()).toEqual({ width: 0, height: 0 });
+    },
+  );
+
   it('animates theme changes when motion is allowed, skips fallbacks, and settles rapid clicks', async (): Promise<void> => {
     await home.setMedia({ reducedMotion: 'no-preference' });
     for (const expectedTheme of ['dark', null] as const) {
@@ -490,7 +533,7 @@ describe('HomePage browser behavior', (): void => {
     });
     await home.toggleTheme();
     expect(await home.getThemeAttr()).toBe('dark');
-    expect(await home.hasCssAnimation()).toBe(false);
+    expect(await home.hasCssAnimation('theme-toggle-reveal')).toBe(false);
   });
 
   it.each([
@@ -550,9 +593,7 @@ describe('HomePage browser behavior', (): void => {
 
         expect((await home.getOverflow()).width).toBe(0);
         expect(await home.socialLinks.count()).toBe(4);
-        expect(await home.getSocialColumns()).toBe(
-          width === 375 && fontSize === 16 ? 2 : 1,
-        );
+        expect(await home.getSocialColumns()).toBe(1);
 
         const targets = await page
           .locator(

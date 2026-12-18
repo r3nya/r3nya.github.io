@@ -1,29 +1,19 @@
 @import '../styles/global.css' reference;
-
 .profile-header {
-  @apply relative border-2 border-outline bg-surface px-7 py-6;
-  box-shadow: 6px 6px 0.5px var(--color-shadow);
-  rotate: -1deg;
+  @apply flex flex-col items-start gap-3;
 }
-
 .profile-header__title {
-  @apply font-bold;
-  font-size: 2.375rem;
-  letter-spacing: -0.0875rem;
-  line-height: 1.12;
+  @apply font-bold leading-none;
+  font-size: clamp(2rem, 6.5vw, 4.5rem);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
 }
-
 .profile-header__headline {
-  @apply mt-4 inline-block bg-label px-2 py-1 text-lg leading-snug text-card-ink font-normal;
+  @apply mt-3 text-lg leading-snug;
 }
-
 .profile-header__alias {
-  @apply absolute;
-  inset-inline-end: 1rem;
-  inset-block-start: -1rem;
-  rotate: 4deg;
+  @apply relative order-first;
 }
-
 .profile-header__nickname {
   @apply block border-2 border-outline bg-pink px-3 py-1 text-lg text-card-ink font-bold;
   appearance: none;
@@ -34,9 +24,11 @@
 }
 
 .profile-header__tooltip {
-  @apply absolute w-max max-w-56 border border-outline bg-surface px-3 py-2 text-lg leading-snug text-ink;
-  inset-inline-end: 0;
+  @apply absolute w-max border border-outline bg-surface px-3 py-2 text-lg leading-snug text-ink;
+  inset-inline-start: 0;
+  z-index: 1;
   inset-block-end: 100%;
+  max-inline-size: min(16rem, calc(100vw - 3rem));
   visibility: hidden;
   opacity: 0;
 }
@@ -59,17 +51,35 @@
   opacity: 0;
 }
 
+@media (width <= 37.5em) and (height > 27em), (width < 34em) {
+  .profile-header__title {
+    font-size: clamp(1.75rem, 7.6vw, 2.5rem);
+  }
+}
 @media (width <= 37.5em) {
   .profile-header__tooltip {
-    max-inline-size: min(16rem, calc(100vw - 3rem));
+    inset-inline-start: 100%;
+    inset-block-end: 50%;
+    translate: 0 50%;
+    max-inline-size: calc(100vw - 8rem);
+    @apply px-2 py-1 text-base;
   }
-
-  .profile-header {
-    @apply px-5 py-6;
-  }
-
+}
+@media (height <= 27em) {
   .profile-header__title {
-    font-size: 1.875rem;
-    letter-spacing: -0.0625rem;
+    font-size: 2rem;
+  }
+  .profile-header {
+    @apply gap-1;
+  }
+  .profile-header__headline {
+    @apply mt-1;
+  }
+  .profile-header__tooltip {
+    translate: none;
+    inset-inline-start: 0;
+    max-inline-size: min(16rem, calc(100vw - 3rem));
+    inset-block: auto;
+    top: 100%;
   }
 }

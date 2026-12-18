@@ -8,6 +8,7 @@ export type Messages = {
   skip_to_content: string;
   dark_theme: string;
   pause_snow: string;
+  pause_cat: string;
   alias_label: string;
   language_switcher: string;
   social_links: string;
@@ -32,9 +33,10 @@ export const commonLinks = {
 
 export const messages: Record<Locale, Messages> = {
   en: {
+    pause_cat: 'Pause cat animation',
     title: 'Andrei Makarov aka r3nya',
     name: 'Andrei Makarov',
-    headline: 'Software Developer 👨‍💻',
+    headline: 'Software Developer',
     description: "Andrei Makarov's homepage",
     skip_to_content: 'Skip to content',
     dark_theme: 'Dark theme',
@@ -50,9 +52,10 @@ export const messages: Record<Locale, Messages> = {
     ],
   },
   ru: {
+    pause_cat: 'Приостановить анимацию кота',
     title: 'Андрей Макаров aka r3nya',
     name: 'Андрей Макаров',
-    headline: 'Разработчик ПО 👨‍💻',
+    headline: 'Разработчик ПО',
     description: 'Домашняя страница Андрея Макарова',
     skip_to_content: 'Перейти к содержанию',
     dark_theme: 'Тёмная тема',
@@ -68,9 +71,10 @@ export const messages: Record<Locale, Messages> = {
     ],
   },
   es: {
+    pause_cat: 'Pausar la animación del gato',
     title: 'Andrei Makárov aka r3nya',
     name: 'Andrei Makárov',
-    headline: 'Desarrollador 👨‍💻',
+    headline: 'Desarrollador',
     description: 'Página web de Andrei Makárov',
     skip_to_content: 'Saltar al contenido',
     dark_theme: 'Tema oscuro',

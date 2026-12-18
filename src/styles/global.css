@@ -2,33 +2,30 @@
 
 :root {
   color-scheme: light dark;
-  --paper-light: #f4f1e8;
-  --paper-dark: #242424;
+  --paper-light: #9acdf7;
+  --paper-dark: #252242;
   --surface-light: #fffef8;
-  --surface-dark: #33332d;
+  --surface-dark: #34314b;
   --ink-light: #242424;
   --ink-dark: #f6f0df;
-  --grid-light: #24242409;
-  --grid-dark: #f6f0df0c;
+  --horizon-light: #ffe1bc;
+  --horizon-dark: #69405f;
   --outline-light: #242424;
-  --outline-dark: #89897d;
+  --outline-dark: #f6f0df;
   --shadow-light: #242424;
-  --shadow-dark: #68685f;
+  --shadow-dark: #b5adc5;
 }
 
 @theme {
   --color-paper: var(--paper-light);
   --color-surface: var(--surface-light);
   --color-ink: var(--ink-light);
-  --color-grid: var(--grid-light);
+  --color-horizon: var(--horizon-light);
   --color-outline: var(--outline-light);
   --color-shadow: var(--shadow-light);
   --color-card-ink: #242424;
-  --color-sage: #d6e4cb;
   --color-lavender: #d5dcf4;
-  --color-peach: #ffdbac;
   --color-pink: #eccfe1;
-  --color-label: #c0d3ac;
   --font-monocode:
     ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono',
     monospace;
@@ -47,7 +44,7 @@
     --color-paper: light-dark(var(--paper-light), var(--paper-dark));
     --color-surface: light-dark(var(--surface-light), var(--surface-dark));
     --color-ink: light-dark(var(--ink-light), var(--ink-dark));
-    --color-grid: light-dark(var(--grid-light), var(--grid-dark));
+    --color-horizon: light-dark(var(--horizon-light), var(--horizon-dark));
     --color-outline: light-dark(var(--outline-light), var(--outline-dark));
     --color-shadow: light-dark(var(--shadow-light), var(--shadow-dark));
   }
@@ -59,7 +56,7 @@
       --color-paper: var(--paper-dark);
       --color-surface: var(--surface-dark);
       --color-ink: var(--ink-dark);
-      --color-grid: var(--grid-dark);
+      --color-horizon: var(--horizon-dark);
       --color-outline: var(--outline-dark);
       --color-shadow: var(--shadow-dark);
     }
@@ -69,7 +66,7 @@
     --color-paper: var(--paper-dark);
     --color-surface: var(--surface-dark);
     --color-ink: var(--ink-dark);
-    --color-grid: var(--grid-dark);
+    --color-horizon: var(--horizon-dark);
     --color-outline: var(--outline-dark);
     --color-shadow: var(--shadow-dark);
   }
@@ -78,7 +75,7 @@
     --color-paper: var(--paper-light);
     --color-surface: var(--surface-light);
     --color-ink: var(--ink-light);
-    --color-grid: var(--grid-light);
+    --color-horizon: var(--horizon-light);
     --color-outline: var(--outline-light);
     --color-shadow: var(--shadow-light);
   }

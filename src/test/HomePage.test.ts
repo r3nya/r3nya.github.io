@@ -59,10 +59,9 @@ describe('HomePage', () => {
         'hgroup > p.profile-header__headline',
       );
       expect(headline?.textContent?.trim()).toBe(t.headline);
-      expect(headline?.querySelector('[aria-hidden="true"]')?.textContent).toBe(
-        '👨‍💻',
-      );
-
+      expect(
+        result.querySelector('.skyline__cat')?.getAttribute('aria-label'),
+      ).toBe(t.pause_cat);
       const nickname = result.querySelector('.profile-header__nickname');
       expect(nickname?.tagName).toBe('BUTTON');
       expect(nickname?.getAttribute('type')).toBe('button');
