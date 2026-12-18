@@ -28,7 +28,7 @@ export default defineConfig({
                 reducedMotion: 'reduce',
                 deviceScaleFactor: 1,
                 // Keep the host window large enough to avoid scaling tall test frames.
-                viewport: { width: 1280, height: 900 },
+                viewport: { width: 1920, height: 1080 },
               },
             }),
             instances: [{ browser: 'chromium' }],
@@ -37,7 +37,6 @@ export default defineConfig({
               async prepareHomepage(
                 { page, iframe }: BrowserCommandContext,
                 theme: 'light' | 'dark',
-                allowVerticalScroll = false,
               ): Promise<void> {
                 await page.emulateMedia({ colorScheme: theme });
                 const site = iframe.getByTestId('homepage').contentFrame();
@@ -46,17 +45,17 @@ export default defineConfig({
                   .waitFor({ state: 'visible' });
                 await site
                   .locator('html')
-                  .evaluate(async (html, allowScroll): Promise<void> => {
+                  .evaluate(async (html): Promise<void> => {
                     await html.ownerDocument.fonts.ready;
                     if (
-                      (!allowScroll && html.scrollHeight > html.clientHeight) ||
+                      html.scrollHeight > html.clientHeight ||
                       html.scrollWidth > html.clientWidth
                     ) {
                       throw new Error(
                         'Homepage overflows the screenshot viewport',
                       );
                     }
-                  }, allowVerticalScroll);
+                  });
               },
             },
           },

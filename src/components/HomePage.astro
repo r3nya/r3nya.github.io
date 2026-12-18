@@ -4,6 +4,7 @@ import ProfileHeader from './ProfileHeader.astro';
 import SocialLinks from './SocialLinks.astro';
 import LangSwitcher from './LangSwitcher.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import Skyline from './Skyline.astro';
 import SnowFall from './SnowFall.astro';
 import type { Locale } from '@/i18n/config';
 import { messages } from '@/i18n/messages';
@@ -28,5 +29,6 @@ const t = messages[locale];
     headingId="main-content"
   />
   <SocialLinks links={t.links} label={t.social_links} />
+  <Skyline slot="after-main" pauseLabel={t.pause_cat} />
   <SnowFall slot="after-main" pauseLabel={t.pause_snow} />
 </BaseLayout>

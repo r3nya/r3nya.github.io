@@ -45,10 +45,11 @@ pnpm run clean                # Remove dist/
 | `src/components/HomePage.astro`                 | Composes controls, profile, contact cards, and optional snow |
 | `src/layouts/BaseLayout.astro` and `.css`       | Document metadata, landmarks, shared layout                  |
 | `src/components/ProfileHeader.astro` and `.css` | Name, headline, nickname badge and tooltip                   |
-| `src/components/SocialLinks.astro` and `.css`   | Contact-card grid                                            |
+| `src/components/SocialLinks.astro` and `.css`   | Contact list with color markers                              |
+| `src/components/Skyline.astro` and `.css`       | Skyline, cat and motion controls                             |
 | `src/components/LangSwitcher.astro` and `.css`  | Locale links and active/hover markers                        |
 | `src/components/ThemeToggle.astro` and `.css`   | Theme button                                                 |
-| `src/scripts/`                                  | Client-side theme and tooltip behavior                       |
+| `src/scripts/`                                  | Theme, tooltip, cat and snow behavior                        |
 | `src/styles/global.css`                         | Tailwind import, theme tokens, focus styles                  |
 | `src/config/site.ts`                            | Site metadata and profile information                        |
 | `src/i18n/`                                     | Locale types and translated content                          |
@@ -85,10 +86,9 @@ pnpm run clean                # Remove dist/
 - Use a `0.25rem` spacing scale for padding, margins, and gaps. Small optical corrections and decorative offsets can differ when visually justified.
 - Fonts come from the device's monospace stack (`font-monocode`); no external font downloads.
 - Supporting text uses `text-lg` (`1.125rem`); profile names remain larger. Preserve readable line height and check translated text on narrow screens.
-- Keep the approved tilted profile card, pink nickname badge, pastel contact cards, and hard offset shadows.
-- Theme tokens separate text (`ink`), outlines (`outline`), shadows (`shadow`), and the background grid (`grid`). Do not reuse text color for every border and shadow.
-- In dark mode, the grid and outlines are subdued, but warm gray shadows remain visible enough to preserve the raised-card effect.
-- Keep languages left and theme right. `src/layouts/BaseLayout.css` defines content spacing, including adjustments for narrow and low-height viewports. Mobile nickname tooltips can grow to `16rem`, capped by the viewport width. The mobile layout breakpoint is `37.5em` (600px at 16px); contacts stack into one column when the `.social-links` container is at most `20rem` wide.
+- Keep the gradient sky, pink nickname badge, neutral contact cards with colored markers, and hard offset shadows. Theme tokens separate text (`ink`), outlines (`outline`), shadows (`shadow`), sky (`paper`), and horizon (`horizon`).
+- Keep languages left and theme right. Contacts form one list beside the profile. Stack the two sections at widths up to 37.5em, except for short landscape screens at least 34em wide and at most 27em high.
+- Keep the skyline in document flow below the links. Check the cat and skyline on small phones, in landscape, and on wide displays up to 4K. The cat toggles pause with a click or keyboard input and stays still without JavaScript or with reduced motion.
 - The active language has a pink marker; links get a lavender bottom-up fill on hover and keyboard focus.
 
 ## Theme and accessibility

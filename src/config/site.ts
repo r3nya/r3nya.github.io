@@ -1,8 +1,8 @@
 import type { SiteMeta } from '@/typings.d';
 
 export const themeColors: SiteMeta['themeColor'] = {
-  light: '#f4f1e8',
-  dark: '#242424',
+  light: '#9acdf7',
+  dark: '#252242',
 };
 
 export const siteMeta: SiteMeta = {

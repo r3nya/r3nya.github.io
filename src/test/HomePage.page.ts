@@ -150,6 +150,10 @@ export class HomePageObject {
       await Promise.all(
         document
           .getAnimations()
+          .filter(
+            (animation: Animation): boolean =>
+              animation.effect?.getTiming().iterations !== Infinity,
+          )
           .map(
             (animation: Animation): Promise<Animation> => animation.finished,
           ),
