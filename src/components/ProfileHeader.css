@@ -4,7 +4,7 @@
 }
 .profile-header__title {
   @apply font-bold leading-none;
-  font-size: clamp(1.75rem, 1.5rem + 3.25vw, 3.75rem);
+  font-size: clamp(1.75rem, 2.25rem + 2.5vw, 3.75rem);
   letter-spacing: -0.055em;
   text-wrap: balance;
 }
@@ -19,7 +19,7 @@
   appearance: none;
   line-height: normal;
   letter-spacing: 0.0125rem;
-  box-shadow: 2px 2px 0.5px var(--color-shadow);
+  box-shadow: 0.125rem 0.125rem var(--color-shadow);
   cursor: help;
 }
 

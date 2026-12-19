@@ -244,6 +244,13 @@ describe('HomePage browser behavior', (): void => {
         (el: Element): string => getComputedStyle(el).textDecorationLine,
       );
       expect(currentDecoration).toBe('underline');
+      expect(
+        await page
+          .locator('.skyline__cat')
+          .evaluate(
+            (cat: Element): string => getComputedStyle(cat, '::before').display,
+          ),
+      ).toBe('none');
 
       const toggleBorder = await home.themeToggle.evaluate(
         (el: Element): { style: string; width: number } => {
@@ -449,6 +456,42 @@ describe('HomePage browser behavior', (): void => {
     }
   });
 
+  it('follows pointer hover before keyboard focus and returns to the focused link', async (): Promise<void> => {
+    await home.setMedia({ reducedMotion: 'no-preference' });
+    await page.keyboard.press('Tab');
+    await home.socialLink(3).focus();
+    const angle = (): Promise<string> =>
+      page
+        .locator('.skyline')
+        .evaluate((el: Element): string =>
+          getComputedStyle(el).getPropertyValue('--angle').trim(),
+        );
+    expect(await angle()).toBe('4deg');
+    await home.socialLink(0).hover();
+    expect(await angle()).toBe('-7deg');
+    await page.mouse.move(0, 0);
+    expect(await angle()).toBe('4deg');
+  });
+
+  it('renders a static cat without JavaScript', async (): Promise<void> => {
+    const noScript = await browser.newPage({
+      javaScriptEnabled: false,
+      reducedMotion: 'no-preference',
+    });
+    try {
+      await noScript.goto(baseUrl);
+      const cat = noScript.locator('.skyline__cat');
+      expect(await cat.isDisabled()).toBe(true);
+      expect(
+        await cat.evaluate(
+          (el: Element): number => el.getAnimations({ subtree: true }).length,
+        ),
+      ).toBe(0);
+    } finally {
+      await noScript.close();
+    }
+  });
+
   it('pauses the cat by keyboard and respects changes to reduced motion', async (): Promise<void> => {
     const cat = page.locator('.skyline__cat');
     const control = page.getByRole('button', { name: 'Pause cat animation' });
@@ -486,7 +529,7 @@ describe('HomePage browser behavior', (): void => {
     [2880, 2400],
     [1920, 1080],
   ])(
-    'lets text double when zoom reduces %i × %i to one fifth',
+    'grows text at 200% and allows doubling at 500% on %i × %i',
     async (width: number, height: number): Promise<void> => {
       const sizes = async (zoom: number): Promise<number[]> => {
         await home.setViewport(width / zoom, height / zoom);
@@ -500,6 +543,10 @@ describe('HomePage browser behavior', (): void => {
       };
       const initial = await sizes(1);
       expect(initial).toHaveLength(6);
+      const doubleZoom = await sizes(2);
+      doubleZoom.forEach((size: number, index: number): void =>
+        expect(size * 2).toBeGreaterThanOrEqual(initial[index] * 1.5),
+      );
       const zoomed = await sizes(5);
       zoomed.forEach((size: number, index: number): void =>
         expect(size * 5).toBeGreaterThanOrEqual(initial[index] * 2),

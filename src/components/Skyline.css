@@ -16,7 +16,8 @@
 }
 .skyline::after {
   @apply inset-0;
-  background: url('/skyline.svg') repeat-x left bottom / auto 100%;
+  background: url('../assets/skyline.svg?inline') repeat-x left bottom / auto
+    100%;
 }
 .skyline__cat {
   @apply absolute bottom-[22%] start-[12%] aspect-[22/19] cursor-pointer disabled:cursor-default;
@@ -36,6 +37,9 @@
   box-shadow: 0 0 0 5px #242424;
 }
 @media (forced-colors: active) {
+  .skyline__cat::before {
+    @apply hidden;
+  }
   .skyline__cat:focus-visible {
     outline-color: Highlight;
     box-shadow: none;
@@ -50,15 +54,15 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .skyline__tail {
+  :where(.skyline__cat:enabled) .skyline__tail {
     transform-origin: 14px 16px;
     animation: swish 3.8s ease-in-out infinite;
   }
-  .skyline__eyes {
+  :where(.skyline__cat:enabled) .skyline__eyes {
     transform-origin: 9px 7px;
     animation: blink 5.7s ease-in-out infinite;
   }
-  .skyline__breath {
+  :where(.skyline__cat:enabled) .skyline__breath {
     animation: breathe 3.6s ease-in-out infinite;
   }
   .skyline__head {
@@ -68,7 +72,7 @@
   .skyline__face {
     transition: transform 0.38s ease-out;
   }
-  .skyline__cat:is(:disabled, [aria-pressed='true']) * {
+  .skyline__cat[aria-pressed='true'] * {
     animation-play-state: paused;
   }
   .skyline__cat[aria-pressed='true'] .skyline__head {
@@ -84,34 +88,40 @@
   .skyline__cat:enabled[aria-pressed='false'] .skyline__face {
     transform: var(--cat-face, none);
   }
-  .base-layout__main:has(.social-links__link:focus-visible) ~ .skyline {
+  .base-layout__content:has(.social-links__link:focus-visible) ~ .skyline {
     --cat-head: translate(0.5px, -0.32px) rotate(var(--angle, -7deg));
     --cat-face: translate(0.85px, -0.5px);
   }
-  .base-layout__main:has(.social-links li:nth-child(2) a:focus-visible)
+  .base-layout__content:has(.social-links li:nth-child(2) a:focus-visible)
     ~ .skyline {
     --angle: -4deg;
   }
-  .base-layout__main:has(.social-links li:nth-child(3) a:focus-visible)
+  .base-layout__content:has(.social-links li:nth-child(3) a:focus-visible)
     ~ .skyline {
     --angle: 0deg;
   }
-  .base-layout__main:has(.social-links li:nth-child(4) a:focus-visible)
+  .base-layout__content:has(.social-links li:nth-child(4) a:focus-visible)
     ~ .skyline {
     --angle: 4deg;
   }
   @media (hover: hover) {
-    .base-layout__main:has(.social-links__link:hover) ~ .skyline {
+    .base-layout__content:has(.social-links__link:hover) ~ .skyline {
       --cat-head: translate(0.5px, -0.32px) rotate(var(--angle, -7deg));
       --cat-face: translate(0.85px, -0.5px);
     }
-    .base-layout__main:has(.social-links li:nth-child(2) a:hover) ~ .skyline {
+    .base-layout__content:has(.social-links li:first-child a:hover) ~ .skyline {
+      --angle: -7deg;
+    }
+    .base-layout__content:has(.social-links li:nth-child(2) a:hover)
+      ~ .skyline {
       --angle: -4deg;
     }
-    .base-layout__main:has(.social-links li:nth-child(3) a:hover) ~ .skyline {
+    .base-layout__content:has(.social-links li:nth-child(3) a:hover)
+      ~ .skyline {
       --angle: 0deg;
     }
-    .base-layout__main:has(.social-links li:nth-child(4) a:hover) ~ .skyline {
+    .base-layout__content:has(.social-links li:nth-child(4) a:hover)
+      ~ .skyline {
       --angle: 4deg;
     }
   }

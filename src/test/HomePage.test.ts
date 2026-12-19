@@ -60,7 +60,7 @@ describe('HomePage', () => {
       );
       expect(headline?.textContent?.trim()).toBe(t.headline);
       expect(
-        result.querySelector('.skyline__cat')?.getAttribute('aria-label'),
+        main?.querySelector('.skyline__cat')?.getAttribute('aria-label'),
       ).toBe(t.pause_cat);
       const nickname = result.querySelector('.profile-header__nickname');
       expect(nickname?.tagName).toBe('BUTTON');

@@ -74,7 +74,10 @@ const canonicalUrl = new URL(
       <slot name="controls" />
     </header>
     <main class="base-layout__main">
-      <slot />
+      <div class="base-layout__content">
+        <slot />
+      </div>
+      <slot name="main-end" />
     </main>
     <slot name="after-main" />
   </body>
