@@ -30,11 +30,6 @@ interface FocusAppearance {
   background: string;
 }
 
-interface AlternateLink {
-  locale: string | null;
-  href: string | null;
-}
-
 interface Viewport {
   width: number;
   height: number;
@@ -304,47 +299,69 @@ describe('HomePage browser behavior', (): void => {
   });
 
   it('keeps canonical and hreflang consistent on every generated route', async (): Promise<void> => {
-    const canonicals = new Map<string, string | null>();
-    const alternates: AlternateLink[] = [];
+    const urls = {
+      en: 'https://r3nya.ru/',
+      ru: 'https://r3nya.ru/ru/',
+      es: 'https://r3nya.ru/es/',
+    };
 
-    for (const path of ['/', '/en/', '/ru/', '/es/']) {
+    for (const [path, lang] of [
+      ['/', 'en'],
+      ['/en/', 'en'],
+      ['/ru/', 'ru'],
+      ['/es/', 'es'],
+    ] as const) {
       const response = await home.goto(path);
       expect(response?.status()).toBe(200);
-      const canonical = await page
-        .locator('link[rel="canonical"]')
-        .getAttribute('href');
-      expect(canonical).toBe(`https://r3nya.ru${path === '/en/' ? '/' : path}`);
-      canonicals.set(path, canonical);
-      alternates.push(
-        ...(await page
-          .locator('link[rel="alternate"][hreflang]')
-          .evaluateAll((links: Element[]): AlternateLink[] =>
-            links.map((link: Element): AlternateLink => ({
-              locale: link.getAttribute('hreflang'),
-              href: link.getAttribute('href'),
-            })),
-          )),
-      );
-    }
-
-    expect(alternates).toHaveLength(16);
-    for (const alternate of alternates) {
-      const target =
-        alternate.locale === 'en' || alternate.locale === 'x-default'
-          ? '/'
-          : `/${alternate.locale}/`;
-      expect(alternate.href).toBe(canonicals.get(target));
+      expect(await page.locator('html').getAttribute('lang')).toBe(lang);
+      expect(
+        await page.locator('link[rel="canonical"]').getAttribute('href'),
+      ).toBe(urls[lang]);
+      const links = page.locator('link[rel="alternate"][hreflang]');
+      expect(await links.count()).toBe(4);
+      for (const [locale, url] of Object.entries({
+        ...urls,
+        'x-default': urls.en,
+      })) {
+        expect(
+          await page
+            .locator(`link[rel="alternate"][hreflang="${locale}"]`)
+            .getAttribute('href'),
+        ).toBe(url);
+      }
     }
 
     const sitemap = await page.request.get(`${baseUrl}/sitemap-0.xml`);
-    const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(
-      (match: RegExpMatchArray): string | undefined => match[1],
+    expect(sitemap.ok()).toBe(true);
+    const entries = await page.evaluate(
+      (xml: string) => {
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        return Array.from(doc.querySelectorAll('url'), (entry) => ({
+          loc: entry.querySelector('loc')?.textContent,
+          links: Array.from(
+            entry.getElementsByTagNameNS(
+              'http://www.w3.org/1999/xhtml',
+              'link',
+            ),
+            (link) => ({
+              rel: link.getAttribute('rel'),
+              hreflang: link.getAttribute('hreflang'),
+              href: link.getAttribute('href'),
+            }),
+          ),
+        }));
+      },
+      await sitemap.text(),
     );
-    expect(urls.sort()).toEqual([
-      'https://r3nya.ru/',
-      'https://r3nya.ru/es/',
-      'https://r3nya.ru/ru/',
-    ]);
+    expect(entries.map(({ loc }) => loc).sort()).toEqual(
+      Object.values(urls).sort(),
+    );
+    for (const { links } of entries) {
+      expect(links).toHaveLength(3);
+      for (const [hreflang, href] of Object.entries(urls)) {
+        expect(links).toContainEqual({ rel: 'alternate', hreflang, href });
+      }
+    }
   });
 
   it.each(['light', 'dark'] as const)(

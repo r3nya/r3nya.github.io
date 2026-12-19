@@ -2,12 +2,24 @@ import { defineConfig, envField } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import compress from 'astro-compress';
 import sitemap from '@astrojs/sitemap';
+import {
+  defaultLocale,
+  isDefaultLocaleAlias,
+  locales,
+} from './src/i18n/config.ts';
 
 export default defineConfig({
   site: 'https://r3nya.ru',
   srcDir: 'src',
   publicDir: 'static',
   outDir: 'dist',
+
+  i18n: {
+    defaultLocale,
+    locales: [...locales],
+    // Automatic routing returns 404 for the explicit /en/ alias in dev.
+    routing: 'manual',
+  },
 
   build: {
     inlineStylesheets: 'always',
@@ -31,7 +43,13 @@ export default defineConfig({
 
   integrations: [
     compress(),
-    sitemap({ filter: (page) => new URL(page).pathname !== '/en/' }),
+    sitemap({
+      filter: (page) => !isDefaultLocaleAlias(new URL(page).pathname),
+      i18n: {
+        defaultLocale,
+        locales: Object.fromEntries(locales.map((locale) => [locale, locale])),
+      },
+    }),
   ],
 
   prefetch: {
