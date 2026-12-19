@@ -26,24 +26,14 @@
 /* A continuous roof under the cat, independent of the repeating skyline. */
 .skyline__cat::before {
   content: '';
-  @apply absolute top-full -start-3 -end-3 bg-[#262438];
+  @apply absolute top-full -start-3 -end-3 bg-[#262438] forced-colors:hidden;
   height: calc(var(--skyline-height) * 0.2);
 }
 .skyline__cat svg {
   @apply w-full overflow-visible;
 }
 .skyline__cat:focus-visible {
-  @apply outline-white;
-  box-shadow: 0 0 0 5px #242424;
-}
-@media (forced-colors: active) {
-  .skyline__cat::before {
-    @apply hidden;
-  }
-  .skyline__cat:focus-visible {
-    outline-color: Highlight;
-    box-shadow: none;
-  }
+  @apply outline-white ring-5 ring-card-ink forced-colors:outline-[Highlight] forced-colors:ring-0;
 }
 @media (height <= 27em) {
   .skyline {
@@ -79,7 +69,7 @@
     transform: translateY(0.35px) rotate(7deg);
   }
   .skyline__cat[aria-pressed='true'] .skyline__eyes {
-    animation: none;
+    @apply animate-none;
     transform: scaleY(0.28);
   }
   .skyline__cat:enabled[aria-pressed='false'] .skyline__head {

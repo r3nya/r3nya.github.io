@@ -14,13 +14,14 @@
 }
 .base-layout__skip-link {
   @apply sr-only z-10 focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:bg-surface focus:px-3 focus:py-2 focus:text-ink;
+  @apply focus:forced-colors:border-2 focus:forced-colors:border-[CanvasText];
 }
 .base-layout__main {
   @apply flex flex-1 flex-col;
 }
 .base-layout__controls,
 .base-layout__content {
-  @apply mx-auto flex w-full max-w-[62rem] items-center px-8;
+  @apply mx-auto flex w-full max-w-248 items-center px-8;
 }
 .base-layout__controls {
   @apply pbs-6 justify-between gap-2;
@@ -34,7 +35,7 @@
 @media (width <= 37.5em) and (height > 27em), (width < 34em) {
   .base-layout__controls,
   .base-layout__content {
-    @apply max-w-[28rem] px-5;
+    @apply max-w-md px-5;
   }
   .base-layout__controls {
     @apply pbs-3;
@@ -56,10 +57,5 @@
   }
   .base-layout__content {
     @apply gap-4 py-2;
-  }
-}
-@media (forced-colors: active) {
-  .base-layout__skip-link:focus {
-    border: 2px solid CanvasText;
   }
 }
