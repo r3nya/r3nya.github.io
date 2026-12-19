@@ -628,6 +628,11 @@ describe('HomePage browser behavior', (): void => {
       expect(await home.getColorSchemeMeta()).toBe(
         expectedTheme ?? 'light dark',
       );
+      expect(
+        await page.evaluate((): boolean =>
+          document.documentElement.hasAttribute('data-theme-transition'),
+        ),
+      ).toBe(false);
     }
 
     await home.themeToggle.evaluate((button: HTMLButtonElement): void => {
@@ -639,6 +644,13 @@ describe('HomePage browser behavior', (): void => {
       .toBeNull();
     expect(await home.getColorSchemeMeta()).toBe('light dark');
     expect(await home.themeToggle.getAttribute('aria-pressed')).toBe('false');
+    await expect
+      .poll((): Promise<boolean> =>
+        page.evaluate((): boolean =>
+          document.documentElement.hasAttribute('data-theme-transition'),
+        ),
+      )
+      .toBe(false);
 
     await home.setMedia({ reducedMotion: 'reduce' });
     await home.toggleTheme();
@@ -656,6 +668,61 @@ describe('HomePage browser behavior', (): void => {
     await home.toggleTheme();
     expect(await home.getThemeAttr()).toBe('dark');
     expect(await home.hasCssAnimation('theme-toggle-reveal')).toBe(false);
+  });
+
+  it('uses cross-document view transitions on language navigation only when motion is allowed', async (): Promise<void> => {
+    const navPage = await browser.newPage({
+      viewport: { width: 1280, height: 720 },
+      reducedMotion: 'no-preference',
+    });
+    const navHome = new HomePageObject(navPage, baseUrl);
+    try {
+      await navPage.addInitScript((): void => {
+        const win = window as Window & { __hadViewTransition?: boolean };
+        window.addEventListener('pagereveal', (event: Event): void => {
+          const reveal = event as Event & {
+            viewTransition?: ViewTransition | null;
+          };
+          win.__hadViewTransition = Boolean(reveal.viewTransition);
+        });
+      });
+
+      await navHome.goto('/');
+      await navHome.langLink('ru').click();
+      await navPage.waitForURL(`${baseUrl}/ru/`);
+      await navHome.themeToggle.waitFor({ state: 'visible' });
+      await expect
+        .poll((): Promise<boolean | undefined> =>
+          navPage.evaluate(
+            (): boolean | undefined =>
+              (window as Window & { __hadViewTransition?: boolean })
+                .__hadViewTransition,
+          ),
+        )
+        .toBe(true);
+      expect(
+        await navPage.evaluate((): boolean =>
+          document.documentElement.hasAttribute('data-theme-transition'),
+        ),
+      ).toBe(false);
+      expect(await navHome.hasCssAnimation('theme-toggle-reveal')).toBe(false);
+
+      await navHome.setMedia({ reducedMotion: 'reduce' });
+      await navHome.langLink('es').click();
+      await navPage.waitForURL(`${baseUrl}/es/`);
+      await navHome.themeToggle.waitFor({ state: 'visible' });
+      await expect
+        .poll((): Promise<boolean | undefined> =>
+          navPage.evaluate(
+            (): boolean | undefined =>
+              (window as Window & { __hadViewTransition?: boolean })
+                .__hadViewTransition,
+          ),
+        )
+        .toBe(false);
+    } finally {
+      await navPage.close();
+    }
   });
 
   it.each([

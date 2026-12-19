@@ -63,6 +63,7 @@ const imageAlt = `${t.title} — ${t.headline}`;
       color={siteMeta.safariPinnedTabColor}
     />
 
+    <link rel="expect" href="#page-content" blocking="render" />
     <!-- No external stylesheet link; Tailwind v4 is bundled via global.css -->
   </head>
   <body class="base-layout__body">
@@ -73,7 +74,7 @@ const imageAlt = `${t.title} — ${t.headline}`;
       <slot name="controls" />
     </header>
     <main class="base-layout__main">
-      <div class="base-layout__content">
+      <div id="page-content" class="base-layout__content">
         <slot />
       </div>
       <slot name="main-end" />

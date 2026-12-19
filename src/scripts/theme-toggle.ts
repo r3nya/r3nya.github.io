@@ -62,7 +62,16 @@ document.addEventListener('click', (event: MouseEvent): void => {
     applyTheme();
     return;
   }
-  transition = document.startViewTransition(applyTheme);
+  document.documentElement.dataset.themeTransition = '';
+  const current = document.startViewTransition(applyTheme);
+  transition = current;
+  void current.finished
+    .catch((): void => {})
+    .finally((): void => {
+      if (transition === current) {
+        delete document.documentElement.dataset.themeTransition;
+      }
+    });
 });
 systemTheme.addEventListener('change', (): void => applyTheme());
 applyTheme();

@@ -12,18 +12,18 @@
   @apply -translate-y-[0.125em];
 }
 
-:root::view-transition-old(root) {
+:root[data-theme-transition]::view-transition-old(root) {
   animation: none;
   opacity: 1;
   mix-blend-mode: normal;
 }
 
-:root::view-transition-new(root) {
+:root[data-theme-transition]::view-transition-new(root) {
   mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root::view-transition-new(root) {
+  :root[data-theme-transition]::view-transition-new(root) {
     animation: theme-toggle-reveal 280ms cubic-bezier(0.4, 0, 0.2, 1) both;
   }
 }
