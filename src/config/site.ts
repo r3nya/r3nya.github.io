@@ -9,7 +9,6 @@ export const siteMeta: SiteMeta = {
   author: 'Andrew M.',
   themeColor: themeColors,
   yandexVerification: '1ff13f78c7797ab6',
-  openGraphDescription: "Yeah! It's my homepage…",
   safariPinnedTabColor: '#242424',
   title: 'Andrei Makarov aka r3nya',
   profile: {

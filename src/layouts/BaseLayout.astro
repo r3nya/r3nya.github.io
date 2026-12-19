@@ -17,6 +17,8 @@ interface Props {
 
 const { title = siteMeta.title, lang = 'en' }: Props = Astro.props;
 const t = messages[lang] ?? messages[defaultLocale];
+const image = new URL(`/og/${lang}.png`, Astro.site ?? Astro.url).href;
+const imageAlt = `${t.title} — ${t.headline}`;
 const canonicalUrl = new URL(
   Astro.url.pathname === '/en/' ? '/' : Astro.url.pathname,
   Astro.url,
@@ -46,8 +48,8 @@ const canonicalUrl = new URL(
     <meta name="yandex-verification" content={siteMeta.yandexVerification} />
 
     <!-- SEO components -->
-    <OpenGraph {title} />
-    <TwitterCard {title} />
+    <OpenGraph {title} {image} {imageAlt} description={t.description} />
+    <TwitterCard {title} {image} {imageAlt} description={t.description} />
     <JsonLD />
     <link rel="canonical" href={canonicalUrl.href} />
     <HreflangLinks lang={lang} />

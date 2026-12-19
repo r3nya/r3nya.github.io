@@ -2,16 +2,23 @@
 import { siteMeta } from '@/config/site';
 
 interface Props {
-  title?: string;
+  title: string;
+  description: string;
+  image: string;
+  imageAlt: string;
 }
 
-const { title = siteMeta.title }: Props = Astro.props;
+const { title, description, image, imageAlt }: Props = Astro.props;
 ---
 
 <!-- Open Graph meta tags -->
 <meta property="og:title" content={title} />
-<meta property="og:description" content={siteMeta.openGraphDescription} />
-<meta property="og:image" content={siteMeta.profile.avatar} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={image} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt} />
 <meta property="og:type" content="profile" />
 <meta property="profile:first_name" content={siteMeta.profile.firstName} />
 <meta property="profile:last_name" content={siteMeta.profile.lastName} />
