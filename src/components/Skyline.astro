@@ -7,12 +7,13 @@ interface Props {
 const { pauseLabel } = Astro.props;
 ---
 
-<footer class="skyline">
+<div class="skyline">
   <button
     class="skyline__cat"
     type="button"
     aria-label={pauseLabel}
     aria-pressed="false"
+    aria-hidden="true"
     disabled
   >
     <svg viewBox="0 0 22 19" aria-hidden="true" fill="#282332">
@@ -44,5 +45,5 @@ const { pauseLabel } = Astro.props;
       </g>
     </svg>
   </button>
-</footer>
+</div>
 <script src="../scripts/skyline.ts"></script>

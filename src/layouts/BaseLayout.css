@@ -1,16 +1,16 @@
 @import '../styles/global.css' reference;
 
 .base-layout {
-  @apply bg-paper text-ink;
+  @apply bg-paper bg-no-repeat text-ink;
   background-image: linear-gradient(
     var(--color-paper),
     var(--color-horizon) 86%
   );
-  /* Scale the entire composition on large displays, bounded by the shorter axis. */
-  font-size: clamp(100%, min(1.15vw, 2.1svh), 300%);
+  /* Keep a font-relative contribution as browser zoom shrinks the viewport. */
+  font-size: clamp(100%, 0.5rem + min(0.625vw, 1.125svh), 200%);
 }
 .base-layout__body {
-  @apply flex min-h-svh flex-col font-monocode antialiased wrap-break-word;
+  @apply flex min-h-dvh flex-col font-monocode antialiased wrap-break-word;
 }
 .base-layout__skip-link {
   @apply sr-only z-10 focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:bg-surface focus:px-3 focus:py-2 focus:text-ink;

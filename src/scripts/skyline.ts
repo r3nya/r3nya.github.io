@@ -1,11 +1,19 @@
 const cat = document.querySelector<HTMLButtonElement>('.skyline__cat');
 if (cat) {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const allowMotion = window.matchMedia(
+    '(prefers-reduced-motion: no-preference)',
+  );
   const syncMotion = (): void => {
-    cat.disabled = reduced.matches;
+    cat.disabled = !allowMotion.matches;
+    if (cat.disabled) {
+      cat.setAttribute('aria-pressed', 'false');
+      cat.setAttribute('aria-hidden', 'true');
+    } else {
+      cat.removeAttribute('aria-hidden');
+    }
   };
   syncMotion();
-  reduced.addEventListener('change', syncMotion);
+  allowMotion.addEventListener('change', syncMotion);
   cat.addEventListener('click', (): void => {
     cat.setAttribute(
       'aria-pressed',

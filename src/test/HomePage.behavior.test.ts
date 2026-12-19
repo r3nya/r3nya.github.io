@@ -450,10 +450,12 @@ describe('HomePage browser behavior', (): void => {
   });
 
   it('pauses the cat by keyboard and respects changes to reduced motion', async (): Promise<void> => {
-    const cat = page.getByRole('button', { name: 'Pause cat animation' });
+    const cat = page.locator('.skyline__cat');
+    const control = page.getByRole('button', { name: 'Pause cat animation' });
     expect(await cat.isDisabled()).toBe(true);
+    expect(await control.count()).toBe(0);
     await home.setMedia({ reducedMotion: 'no-preference' });
-    await expect.poll((): Promise<boolean> => cat.isEnabled()).toBe(true);
+    await expect.poll((): Promise<boolean> => control.isEnabled()).toBe(true);
     await home.socialLink(3).focus();
     await page.keyboard.press('Tab');
     const tail = page.locator('.skyline__tail');
@@ -467,9 +469,65 @@ describe('HomePage browser behavior', (): void => {
     expect(await state()).toBe('paused');
     await page.keyboard.press('Enter');
     expect(await state()).toBe('running');
+    await cat.click();
+    expect(await cat.getAttribute('aria-pressed')).toBe('true');
     await home.setMedia({ reducedMotion: 'reduce' });
     await expect.poll((): Promise<boolean> => cat.isDisabled()).toBe(true);
     expect(await home.hasCssAnimation('swish')).toBe(false);
+    expect(await cat.getAttribute('aria-pressed')).toBe('false');
+    expect(await control.count()).toBe(0);
+    await home.setMedia({ reducedMotion: 'no-preference' });
+    await expect.poll((): Promise<boolean> => cat.isEnabled()).toBe(true);
+    expect(await state()).toBe('running');
+  });
+
+  it.each([
+    [3840, 2160],
+    [2880, 2400],
+    [1920, 1080],
+  ])(
+    'lets text double when zoom reduces %i × %i to one fifth',
+    async (width: number, height: number): Promise<void> => {
+      const sizes = async (zoom: number): Promise<number[]> => {
+        await home.setViewport(width / zoom, height / zoom);
+        return page
+          .locator('h1, .profile-header__headline, .social-links__link')
+          .evaluateAll((nodes: Element[]): number[] =>
+            nodes.map((node: Element): number =>
+              parseFloat(getComputedStyle(node).fontSize),
+            ),
+          );
+      };
+      const initial = await sizes(1);
+      expect(initial).toHaveLength(6);
+      const zoomed = await sizes(5);
+      zoomed.forEach((size: number, index: number): void =>
+        expect(size * 5).toBeGreaterThanOrEqual(initial[index] * 2),
+      );
+    },
+  );
+
+  it('raises contact cards proportionally on 4K screens', async (): Promise<void> => {
+    await home.setViewport(3840, 2160);
+    const link = home.socialLink(0);
+    const offset = (): Promise<number> =>
+      link.evaluate((node: Element): number => {
+        const shadow = getComputedStyle(node).boxShadow;
+        return (
+          parseFloat(shadow.slice(shadow.indexOf(')') + 1)) /
+          parseFloat(getComputedStyle(document.documentElement).fontSize)
+        );
+      });
+    expect(await offset()).toBe(0.25);
+    await link.hover();
+    expect(await offset()).toBe(0.375);
+    await page.mouse.down();
+    try {
+      expect(await offset()).toBe(0.125);
+    } finally {
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    }
   });
 
   it.each([
@@ -671,6 +729,32 @@ describe('HomePage browser behavior', (): void => {
       const mobile = new HomePageObject(mobilePage, baseUrl);
       try {
         await mobile.goto();
+        const contact = mobile.socialLink(3);
+        await contact.evaluate((link: Element): void => {
+          link.addEventListener(
+            'click',
+            (event: Event): void => event.preventDefault(),
+            { once: true },
+          );
+        });
+        await contact.tap();
+        await mobilePage
+          .locator('.skyline__head')
+          .evaluate(async (head: Element): Promise<void> => {
+            await Promise.all(
+              head
+                .getAnimations()
+                .map(
+                  (animation: Animation): Promise<Animation> =>
+                    animation.finished,
+                ),
+            );
+          });
+        expect(
+          await mobilePage
+            .locator('.skyline__head')
+            .evaluate((el: Element): string => getComputedStyle(el).transform),
+        ).toBe('none');
         for (const dark of [system === 'light', system === 'dark']) {
           await mobile.themeToggle.tap();
           await expect

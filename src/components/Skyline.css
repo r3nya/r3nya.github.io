@@ -35,6 +35,12 @@
   @apply outline-white;
   box-shadow: 0 0 0 5px #242424;
 }
+@media (forced-colors: active) {
+  .skyline__cat:focus-visible {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+}
 @media (height <= 27em) {
   .skyline {
     --skyline-height: 3.5rem;
@@ -72,32 +78,42 @@
     animation: none;
     transform: scaleY(0.28);
   }
-  .base-layout__main:has(.social-links__link:is(:hover, :focus-visible))
-    + .skyline {
-    & .skyline__cat:enabled[aria-pressed='false'] .skyline__head {
-      transform: translate(0.5px, -0.32px) rotate(var(--angle, -7deg));
-    }
-    & .skyline__cat:enabled[aria-pressed='false'] .skyline__face {
-      transform: translate(0.85px, -0.5px);
-    }
+  .skyline__cat:enabled[aria-pressed='false'] .skyline__head {
+    transform: var(--cat-head, none);
   }
-  .base-layout__main:has(
-      .social-links li:nth-child(2) a:is(:hover, :focus-visible)
-    )
-    + .skyline {
+  .skyline__cat:enabled[aria-pressed='false'] .skyline__face {
+    transform: var(--cat-face, none);
+  }
+  .base-layout__main:has(.social-links__link:focus-visible) ~ .skyline {
+    --cat-head: translate(0.5px, -0.32px) rotate(var(--angle, -7deg));
+    --cat-face: translate(0.85px, -0.5px);
+  }
+  .base-layout__main:has(.social-links li:nth-child(2) a:focus-visible)
+    ~ .skyline {
     --angle: -4deg;
   }
-  .base-layout__main:has(
-      .social-links li:nth-child(3) a:is(:hover, :focus-visible)
-    )
-    + .skyline {
+  .base-layout__main:has(.social-links li:nth-child(3) a:focus-visible)
+    ~ .skyline {
     --angle: 0deg;
   }
-  .base-layout__main:has(
-      .social-links li:nth-child(4) a:is(:hover, :focus-visible)
-    )
-    + .skyline {
+  .base-layout__main:has(.social-links li:nth-child(4) a:focus-visible)
+    ~ .skyline {
     --angle: 4deg;
+  }
+  @media (hover: hover) {
+    .base-layout__main:has(.social-links__link:hover) ~ .skyline {
+      --cat-head: translate(0.5px, -0.32px) rotate(var(--angle, -7deg));
+      --cat-face: translate(0.85px, -0.5px);
+    }
+    .base-layout__main:has(.social-links li:nth-child(2) a:hover) ~ .skyline {
+      --angle: -4deg;
+    }
+    .base-layout__main:has(.social-links li:nth-child(3) a:hover) ~ .skyline {
+      --angle: 0deg;
+    }
+    .base-layout__main:has(.social-links li:nth-child(4) a:hover) ~ .skyline {
+      --angle: 4deg;
+    }
   }
 }
 @keyframes swish {

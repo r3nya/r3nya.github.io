@@ -22,14 +22,14 @@
   @apply bg-[#dc639d];
 }
 .social-links__link:focus-visible {
-  translate: -2px -2px;
-  box-shadow: 6px 6px 0 var(--color-shadow);
+  translate: -0.125rem -0.125rem;
+  box-shadow: 0.375rem 0.375rem 0 var(--color-shadow);
 }
 
 @media (hover: hover) {
   .social-links__link:hover {
-    translate: -2px -2px;
-    box-shadow: 6px 6px 0 var(--color-shadow);
+    translate: -0.125rem -0.125rem;
+    box-shadow: 0.375rem 0.375rem 0 var(--color-shadow);
   }
 
   .social-links__link:hover .social-links__title {
@@ -38,8 +38,8 @@
 }
 
 .social-links__link:active {
-  translate: 2px 2px;
-  box-shadow: 2px 2px 0 var(--color-shadow);
+  translate: 0.125rem 0.125rem;
+  box-shadow: 0.125rem 0.125rem 0 var(--color-shadow);
 }
 
 .social-links__title {
