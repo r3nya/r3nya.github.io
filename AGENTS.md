@@ -75,7 +75,7 @@ pnpm run clean                # Remove dist/
 - Generated routes: `/`, `/en/`, `/ru/`, `/es/`. The component-level locale fallback does not generate routes for arbitrary language codes.
 - English navigation and hreflang use `/`. The `/en/` alias has canonical `/` and is excluded from the sitemap.
 - Use typed messages and provide all three translations when adding content.
-- Language links perform ordinary full-page navigation. There is no Astro `ClientRouter`.
+- Language links perform ordinary full-page navigation with native CSS cross-document view transitions when motion is allowed. There is no Astro `ClientRouter`.
 - Preserve actual link URLs, `hreflang`, and the current-language indication.
 
 ## Styling and design

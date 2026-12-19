@@ -20,6 +20,21 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .snow-fall:not(:defined) {
+    opacity: 0;
+  }
+
+  .snow-fall:defined {
+    opacity: 1;
+    transition: opacity 280ms ease-out;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .snow-fall,
   .snow-fall__toggle {
