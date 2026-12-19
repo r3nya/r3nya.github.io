@@ -1,4 +1,5 @@
 ---
+import { PUBLIC_SNOW_FALL_ENABLED } from 'astro:env/server';
 import './SnowFall.css';
 
 interface Props {
@@ -6,11 +7,9 @@ interface Props {
 }
 
 const { pauseLabel = 'Pause snow' }: Props = Astro.props;
-const enableSnowFall =
-  (import.meta.env.PUBLIC_SNOW_FALL_ENABLED ?? 'false') === 'true';
 ---
 
-{enableSnowFall && (
+{PUBLIC_SNOW_FALL_ENABLED && (
   <>
     <snow-fall class="snow-fall" count="100" aria-hidden="true" />
     <button

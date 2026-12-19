@@ -1,0 +1,147 @@
+@import '../styles/global.css' reference;
+
+.skyline {
+  @apply relative isolate shrink-0;
+  --skyline-height: clamp(6rem, 20svh, 12rem);
+  height: var(--skyline-height);
+}
+.skyline::before,
+.skyline::after {
+  content: '';
+  @apply absolute -z-10;
+}
+.skyline::before {
+  @apply bottom-[26%] start-[58%] h-[54%] aspect-square rounded-full bg-[#fff0ac];
+  box-shadow: 0 0 2rem #ffe2af66;
+}
+.skyline::after {
+  @apply inset-0;
+  background: url('../assets/skyline.svg?inline') repeat-x left bottom / auto
+    100%;
+}
+.skyline__cat {
+  @apply absolute bottom-[22%] start-[12%] aspect-[22/19] cursor-pointer disabled:cursor-default;
+  width: clamp(4rem, 11svh, 6rem);
+}
+/* A continuous roof under the cat, independent of the repeating skyline. */
+.skyline__cat::before {
+  content: '';
+  @apply absolute top-full -start-3 -end-3 bg-[#262438] forced-colors:hidden;
+  height: calc(var(--skyline-height) * 0.2);
+}
+.skyline__cat svg {
+  @apply w-full overflow-visible;
+}
+.skyline__cat:focus-visible {
+  @apply outline-white ring-5 ring-card-ink forced-colors:outline-[Highlight] forced-colors:ring-0;
+}
+@media (height <= 27em) {
+  .skyline {
+    --skyline-height: 3.5rem;
+  }
+  .skyline__cat {
+    @apply w-13;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.skyline__cat:enabled) .skyline__tail {
+    transform-origin: 14px 16px;
+    animation: swish 3.8s ease-in-out infinite;
+  }
+  :where(.skyline__cat:enabled) .skyline__eyes {
+    transform-origin: 9px 7px;
+    animation: blink 5.7s ease-in-out infinite;
+  }
+  :where(.skyline__cat:enabled) .skyline__breath {
+    animation: breathe 3.6s ease-in-out infinite;
+  }
+  .skyline__head {
+    transform-origin: 9px 10px;
+    transition: transform 0.52s cubic-bezier(0.22, 0.72, 0.24, 1);
+  }
+  .skyline__face {
+    transition: transform 0.38s ease-out;
+  }
+  .skyline__cat[aria-pressed='true'] * {
+    animation-play-state: paused;
+  }
+  .skyline__cat[aria-pressed='true'] .skyline__head {
+    transform: translateY(0.35px) rotate(7deg);
+  }
+  .skyline__cat[aria-pressed='true'] .skyline__eyes {
+    @apply animate-none;
+    transform: scaleY(0.28);
+  }
+  .skyline__cat:enabled[aria-pressed='false'] .skyline__head {
+    transform: var(--cat-head, none);
+  }
+  .skyline__cat:enabled[aria-pressed='false'] .skyline__face {
+    transform: var(--cat-face, none);
+  }
+  .base-layout__content:has(.social-links__link:focus-visible) ~ .skyline {
+    --cat-head: translate(0.5px, -0.32px) rotate(var(--angle, -7deg));
+    --cat-face: translate(0.85px, -0.5px);
+  }
+  .base-layout__content:has(.social-links li:nth-child(2) a:focus-visible)
+    ~ .skyline {
+    --angle: -4deg;
+  }
+  .base-layout__content:has(.social-links li:nth-child(3) a:focus-visible)
+    ~ .skyline {
+    --angle: 0deg;
+  }
+  .base-layout__content:has(.social-links li:nth-child(4) a:focus-visible)
+    ~ .skyline {
+    --angle: 4deg;
+  }
+  @media (hover: hover) {
+    .base-layout__content:has(.social-links__link:hover) ~ .skyline {
+      --cat-head: translate(0.5px, -0.32px) rotate(var(--angle, -7deg));
+      --cat-face: translate(0.85px, -0.5px);
+    }
+    .base-layout__content:has(.social-links li:first-child a:hover) ~ .skyline {
+      --angle: -7deg;
+    }
+    .base-layout__content:has(.social-links li:nth-child(2) a:hover)
+      ~ .skyline {
+      --angle: -4deg;
+    }
+    .base-layout__content:has(.social-links li:nth-child(3) a:hover)
+      ~ .skyline {
+      --angle: 0deg;
+    }
+    .base-layout__content:has(.social-links li:nth-child(4) a:hover)
+      ~ .skyline {
+      --angle: 4deg;
+    }
+  }
+}
+@keyframes swish {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes blink {
+  0%,
+  41%,
+  45%,
+  100% {
+    transform: scaleY(1);
+  }
+  43% {
+    transform: scaleY(0.18);
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: translateY(0.12px);
+  }
+  50% {
+    transform: translateY(-0.33px);
+  }
+}

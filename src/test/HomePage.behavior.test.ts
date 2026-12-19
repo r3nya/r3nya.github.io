@@ -30,11 +30,6 @@ interface FocusAppearance {
   background: string;
 }
 
-interface AlternateLink {
-  locale: string | null;
-  href: string | null;
-}
-
 interface Viewport {
   width: number;
   height: number;
@@ -244,6 +239,13 @@ describe('HomePage browser behavior', (): void => {
         (el: Element): string => getComputedStyle(el).textDecorationLine,
       );
       expect(currentDecoration).toBe('underline');
+      expect(
+        await page
+          .locator('.skyline__cat')
+          .evaluate(
+            (cat: Element): string => getComputedStyle(cat, '::before').display,
+          ),
+      ).toBe('none');
 
       const toggleBorder = await home.themeToggle.evaluate(
         (el: Element): { style: string; width: number } => {
@@ -297,54 +299,76 @@ describe('HomePage browser behavior', (): void => {
   });
 
   it('keeps canonical and hreflang consistent on every generated route', async (): Promise<void> => {
-    const canonicals = new Map<string, string | null>();
-    const alternates: AlternateLink[] = [];
+    const urls = {
+      en: 'https://r3nya.ru/',
+      ru: 'https://r3nya.ru/ru/',
+      es: 'https://r3nya.ru/es/',
+    };
 
-    for (const path of ['/', '/en/', '/ru/', '/es/']) {
+    for (const [path, lang] of [
+      ['/', 'en'],
+      ['/en/', 'en'],
+      ['/ru/', 'ru'],
+      ['/es/', 'es'],
+    ] as const) {
       const response = await home.goto(path);
       expect(response?.status()).toBe(200);
-      const canonical = await page
-        .locator('link[rel="canonical"]')
-        .getAttribute('href');
-      expect(canonical).toBe(`https://r3nya.ru${path === '/en/' ? '/' : path}`);
-      canonicals.set(path, canonical);
-      alternates.push(
-        ...(await page
-          .locator('link[rel="alternate"][hreflang]')
-          .evaluateAll((links: Element[]): AlternateLink[] =>
-            links.map((link: Element): AlternateLink => ({
-              locale: link.getAttribute('hreflang'),
-              href: link.getAttribute('href'),
-            })),
-          )),
-      );
-    }
-
-    expect(alternates).toHaveLength(16);
-    for (const alternate of alternates) {
-      const target =
-        alternate.locale === 'en' || alternate.locale === 'x-default'
-          ? '/'
-          : `/${alternate.locale}/`;
-      expect(alternate.href).toBe(canonicals.get(target));
+      expect(await page.locator('html').getAttribute('lang')).toBe(lang);
+      expect(
+        await page.locator('link[rel="canonical"]').getAttribute('href'),
+      ).toBe(urls[lang]);
+      const links = page.locator('link[rel="alternate"][hreflang]');
+      expect(await links.count()).toBe(4);
+      for (const [locale, url] of Object.entries({
+        ...urls,
+        'x-default': urls.en,
+      })) {
+        expect(
+          await page
+            .locator(`link[rel="alternate"][hreflang="${locale}"]`)
+            .getAttribute('href'),
+        ).toBe(url);
+      }
     }
 
     const sitemap = await page.request.get(`${baseUrl}/sitemap-0.xml`);
-    const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(
-      (match: RegExpMatchArray): string | undefined => match[1],
+    expect(sitemap.ok()).toBe(true);
+    const entries = await page.evaluate(
+      (xml: string) => {
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        return Array.from(doc.querySelectorAll('url'), (entry) => ({
+          loc: entry.querySelector('loc')?.textContent,
+          links: Array.from(
+            entry.getElementsByTagNameNS(
+              'http://www.w3.org/1999/xhtml',
+              'link',
+            ),
+            (link) => ({
+              rel: link.getAttribute('rel'),
+              hreflang: link.getAttribute('hreflang'),
+              href: link.getAttribute('href'),
+            }),
+          ),
+        }));
+      },
+      await sitemap.text(),
     );
-    expect(urls.sort()).toEqual([
-      'https://r3nya.ru/',
-      'https://r3nya.ru/es/',
-      'https://r3nya.ru/ru/',
-    ]);
+    expect(entries.map(({ loc }) => loc).sort()).toEqual(
+      Object.values(urls).sort(),
+    );
+    for (const { links } of entries) {
+      expect(links).toHaveLength(3);
+      for (const [hreflang, href] of Object.entries(urls)) {
+        expect(links).toContainEqual({ rel: 'alternate', hreflang, href });
+      }
+    }
   });
 
   it.each(['light', 'dark'] as const)(
     'follows %s system theme, overrides manually, and reverts on second click',
     async (system: 'light' | 'dark'): Promise<void> => {
       const opposite = system === 'light' ? 'dark' : 'light';
-      const overrideHex = system === 'light' ? '#242424' : '#f4f1e8';
+      const overrideHex = system === 'light' ? '#252242' : '#9acdf7';
 
       await home.setMedia({ colorScheme: system });
       await expect
@@ -354,7 +378,7 @@ describe('HomePage browser behavior', (): void => {
         .toBe(String(system === 'dark'));
       expect(await home.getThemeAttr()).toBeNull();
       expect(await home.getColorSchemeMeta()).toBe('light dark');
-      expect(await home.getThemeColors()).toEqual(['#f4f1e8', '#242424']);
+      expect(await home.getThemeColors()).toEqual(['#9acdf7', '#252242']);
 
       if (system === 'dark') {
         expect(
@@ -362,13 +386,13 @@ describe('HomePage browser behavior', (): void => {
             (): string =>
               getComputedStyle(document.documentElement).backgroundColor,
           ),
-        ).toBe('rgb(36, 36, 36)');
+        ).toBe('rgb(37, 34, 66)');
         expect(
           await page.evaluate(
             (): string =>
               getComputedStyle(document.documentElement).backgroundImage,
           ),
-        ).toContain('246, 240, 223');
+        ).toContain('105, 64, 95');
       }
 
       // First click pins the opposite scheme and updates browser chrome metadata.
@@ -385,7 +409,7 @@ describe('HomePage browser behavior', (): void => {
       await home.toggleTheme();
       expect(await home.getThemeAttr()).toBeNull();
       expect(await home.getColorSchemeMeta()).toBe('light dark');
-      expect(await home.getThemeColors()).toEqual(['#f4f1e8', '#242424']);
+      expect(await home.getThemeColors()).toEqual(['#9acdf7', '#252242']);
 
       await home.setMedia({ colorScheme: opposite });
       await expect
@@ -449,6 +473,147 @@ describe('HomePage browser behavior', (): void => {
     }
   });
 
+  it('follows pointer hover before keyboard focus and returns to the focused link', async (): Promise<void> => {
+    await home.setMedia({ reducedMotion: 'no-preference' });
+    await page.keyboard.press('Tab');
+    await home.socialLink(3).focus();
+    const angle = (): Promise<string> =>
+      page
+        .locator('.skyline')
+        .evaluate((el: Element): string =>
+          getComputedStyle(el).getPropertyValue('--angle').trim(),
+        );
+    expect(await angle()).toBe('4deg');
+    await home.socialLink(0).hover();
+    expect(await angle()).toBe('-7deg');
+    await page.mouse.move(0, 0);
+    expect(await angle()).toBe('4deg');
+  });
+
+  it('renders a static cat without JavaScript', async (): Promise<void> => {
+    const noScript = await browser.newPage({
+      javaScriptEnabled: false,
+      reducedMotion: 'no-preference',
+    });
+    try {
+      await noScript.goto(baseUrl);
+      const cat = noScript.locator('.skyline__cat');
+      expect(await cat.isDisabled()).toBe(true);
+      expect(
+        await cat.evaluate(
+          (el: Element): number => el.getAnimations({ subtree: true }).length,
+        ),
+      ).toBe(0);
+    } finally {
+      await noScript.close();
+    }
+  });
+
+  it('pauses the cat by keyboard and respects changes to reduced motion', async (): Promise<void> => {
+    const cat = page.locator('.skyline__cat');
+    const control = page.getByRole('button', { name: 'Pause cat animation' });
+    expect(await cat.isDisabled()).toBe(true);
+    expect(await control.count()).toBe(0);
+    await home.setMedia({ reducedMotion: 'no-preference' });
+    await expect.poll((): Promise<boolean> => control.isEnabled()).toBe(true);
+    await home.socialLink(3).focus();
+    await page.keyboard.press('Tab');
+    const tail = page.locator('.skyline__tail');
+    const state = (): Promise<string> =>
+      tail.evaluate(
+        (el: Element): string => getComputedStyle(el).animationPlayState,
+      );
+    expect(await state()).toBe('running');
+    await page.keyboard.press('Space');
+    expect(await cat.getAttribute('aria-pressed')).toBe('true');
+    expect(await state()).toBe('paused');
+    await page.keyboard.press('Enter');
+    expect(await state()).toBe('running');
+    await cat.click();
+    expect(await cat.getAttribute('aria-pressed')).toBe('true');
+    await home.setMedia({ reducedMotion: 'reduce' });
+    await expect.poll((): Promise<boolean> => cat.isDisabled()).toBe(true);
+    expect(await home.hasCssAnimation('swish')).toBe(false);
+    expect(await cat.getAttribute('aria-pressed')).toBe('false');
+    expect(await control.count()).toBe(0);
+    await home.setMedia({ reducedMotion: 'no-preference' });
+    await expect.poll((): Promise<boolean> => cat.isEnabled()).toBe(true);
+    expect(await state()).toBe('running');
+  });
+
+  it.each([
+    [3840, 2160],
+    [2880, 2400],
+    [1920, 1080],
+  ])(
+    'grows text at 200% and allows doubling at 500% on %i × %i',
+    async (width: number, height: number): Promise<void> => {
+      const sizes = async (zoom: number): Promise<number[]> => {
+        await home.setViewport(width / zoom, height / zoom);
+        return page
+          .locator('h1, .profile-header__headline, .social-links__link')
+          .evaluateAll((nodes: Element[]): number[] =>
+            nodes.map((node: Element): number =>
+              parseFloat(getComputedStyle(node).fontSize),
+            ),
+          );
+      };
+      const initial = await sizes(1);
+      expect(initial).toHaveLength(6);
+      const doubleZoom = await sizes(2);
+      doubleZoom.forEach((size: number, index: number): void =>
+        expect(size * 2).toBeGreaterThanOrEqual(initial[index] * 1.5),
+      );
+      const zoomed = await sizes(5);
+      zoomed.forEach((size: number, index: number): void =>
+        expect(size * 5).toBeGreaterThanOrEqual(initial[index] * 2),
+      );
+    },
+  );
+
+  it('raises contact cards proportionally on 4K screens', async (): Promise<void> => {
+    await home.setViewport(3840, 2160);
+    const link = home.socialLink(0);
+    const offset = (): Promise<number> =>
+      link.evaluate((node: Element): number => {
+        const shadow = getComputedStyle(node).boxShadow;
+        return (
+          parseFloat(shadow.slice(shadow.indexOf(')') + 1)) /
+          parseFloat(getComputedStyle(document.documentElement).fontSize)
+        );
+      });
+    expect(await offset()).toBe(0.25);
+    await link.hover();
+    expect(await offset()).toBe(0.375);
+    await page.mouse.down();
+    try {
+      expect(await offset()).toBe(0.125);
+    } finally {
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    }
+  });
+
+  it.each([
+    [320, 568],
+    [568, 320],
+    [390, 844],
+    [1920, 1080],
+    [3440, 1440],
+    [3840, 2160],
+  ])(
+    'keeps the skyline below contacts at %i × %i',
+    async (width: number, height: number): Promise<void> => {
+      await home.setViewport(width, height);
+      const cat = await page.locator('.skyline__cat').boundingBox();
+      const lastLink = await home.socialLink(3).boundingBox();
+      if (!cat || !lastLink) throw new Error('Missing cat or contact');
+      expect(cat.y).toBeGreaterThan(lastLink.y + lastLink.height);
+      expect(cat.y + cat.height).toBeLessThanOrEqual(height);
+      expect(await home.getOverflow()).toEqual({ width: 0, height: 0 });
+    },
+  );
+
   it('animates theme changes when motion is allowed, skips fallbacks, and settles rapid clicks', async (): Promise<void> => {
     await home.setMedia({ reducedMotion: 'no-preference' });
     for (const expectedTheme of ['dark', null] as const) {
@@ -490,7 +655,7 @@ describe('HomePage browser behavior', (): void => {
     });
     await home.toggleTheme();
     expect(await home.getThemeAttr()).toBe('dark');
-    expect(await home.hasCssAnimation()).toBe(false);
+    expect(await home.hasCssAnimation('theme-toggle-reveal')).toBe(false);
   });
 
   it.each([
@@ -550,9 +715,7 @@ describe('HomePage browser behavior', (): void => {
 
         expect((await home.getOverflow()).width).toBe(0);
         expect(await home.socialLinks.count()).toBe(4);
-        expect(await home.getSocialColumns()).toBe(
-          width === 375 && fontSize === 16 ? 2 : 1,
-        );
+        expect(await home.getSocialColumns()).toBe(1);
 
         const targets = await page
           .locator(
@@ -630,6 +793,32 @@ describe('HomePage browser behavior', (): void => {
       const mobile = new HomePageObject(mobilePage, baseUrl);
       try {
         await mobile.goto();
+        const contact = mobile.socialLink(3);
+        await contact.evaluate((link: Element): void => {
+          link.addEventListener(
+            'click',
+            (event: Event): void => event.preventDefault(),
+            { once: true },
+          );
+        });
+        await contact.tap();
+        await mobilePage
+          .locator('.skyline__head')
+          .evaluate(async (head: Element): Promise<void> => {
+            await Promise.all(
+              head
+                .getAnimations()
+                .map(
+                  (animation: Animation): Promise<Animation> =>
+                    animation.finished,
+                ),
+            );
+          });
+        expect(
+          await mobilePage
+            .locator('.skyline__head')
+            .evaluate((el: Element): string => getComputedStyle(el).transform),
+        ).toBe('none');
         for (const dark of [system === 'light', system === 'dark']) {
           await mobile.themeToggle.tap();
           await expect

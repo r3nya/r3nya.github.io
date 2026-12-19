@@ -1,0 +1,23 @@
+---
+import Cat from '../assets/cat.svg';
+import './Skyline.css';
+
+interface Props {
+  pauseLabel: string;
+}
+const { pauseLabel } = Astro.props;
+---
+
+<div class="skyline">
+  <button
+    class="skyline__cat"
+    type="button"
+    aria-label={pauseLabel}
+    aria-pressed="false"
+    aria-hidden="true"
+    disabled
+  >
+    <Cat aria-hidden="true" />
+  </button>
+</div>
+<script src="../scripts/skyline.ts"></script>

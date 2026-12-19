@@ -1,59 +1,61 @@
 @import '../styles/global.css' reference;
 
 .base-layout {
-  @apply bg-paper text-ink;
-  background-image:
-    linear-gradient(var(--color-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
-  background-size: 24px 24px;
+  @apply bg-paper bg-no-repeat text-ink;
+  background-image: linear-gradient(
+    var(--color-paper),
+    var(--color-horizon) 86%
+  );
+  /* Keep a font-relative contribution as browser zoom shrinks the viewport. */
+  font-size: clamp(100%, 0.75rem + min(0.3125vw, 0.5625svh), 150%);
 }
-
 .base-layout__body {
-  @apply mx-auto flex min-h-svh max-w-[51.5rem] flex-col px-8 py-6 font-monocode antialiased wrap-break-word;
-  container: page / inline-size;
+  @apply flex min-h-dvh flex-col font-monocode antialiased wrap-break-word;
 }
-
 .base-layout__skip-link {
   @apply sr-only z-10 focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:bg-surface focus:px-3 focus:py-2 focus:text-ink;
+  @apply focus:forced-colors:border-2 focus:forced-colors:border-[CanvasText];
 }
-
-.base-layout__controls {
-  @apply mbe-9 flex min-h-11 items-center justify-between gap-2;
-}
-
 .base-layout__main {
-  @apply pbe-9 flex flex-1 flex-col justify-start gap-6;
+  @apply flex flex-1 flex-col;
 }
-
-@media (width > 37.5em) {
-  .base-layout__main {
-    padding-block-start: clamp(4svh, calc(100svh - 36rem), 20svh);
-    padding-block-end: clamp(1.5rem, calc(100svh - 36rem), 2.25rem);
-  }
+.base-layout__controls,
+.base-layout__content {
+  @apply mx-auto flex w-full max-w-248 items-center px-8;
 }
-
-@media (width <= 37.5em) {
-  .base-layout__body {
-    @apply p-5;
+.base-layout__controls {
+  @apply pbs-6 justify-between gap-2;
+}
+.base-layout__content {
+  @apply flex-1 justify-center gap-8 py-6;
+}
+.base-layout__content > * {
+  @apply min-w-0 flex-1;
+}
+@media (width <= 37.5em) and (height > 27em), (width < 34em) {
+  .base-layout__controls,
+  .base-layout__content {
+    @apply max-w-md px-5;
   }
-
   .base-layout__controls {
-    @apply mbe-6;
+    @apply pbs-3;
   }
-
-  .base-layout__main {
-    @apply pbs-12 pbe-0 flex-none;
+  .base-layout__content {
+    @apply flex-col items-stretch gap-6 py-4;
   }
-
-  @container page (max-inline-size: 17rem) {
-    .base-layout__main {
-      @apply pbs-18;
-    }
+  .base-layout__content > * {
+    @apply flex-none;
   }
 }
-
-@media (forced-colors: active) {
-  .base-layout__skip-link:focus {
-    border: 2px solid CanvasText;
+@media (height <= 27em) {
+  .base-layout__controls {
+    @apply pbs-1;
+  }
+  .base-layout__controls,
+  .base-layout__content {
+    @apply px-4;
+  }
+  .base-layout__content {
+    @apply gap-4 py-2;
   }
 }

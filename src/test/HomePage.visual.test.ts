@@ -3,10 +3,7 @@ import { page, server } from 'vitest/browser';
 
 declare module 'vitest/browser' {
   interface BrowserCommands {
-    prepareHomepage(
-      theme: 'light' | 'dark',
-      allowVerticalScroll: boolean,
-    ): Promise<void>;
+    prepareHomepage(theme: 'light' | 'dark'): Promise<void>;
   }
 }
 
@@ -26,6 +23,14 @@ describe('HomePage visual regression', () => {
       height: 812,
       theme: 'dark',
     },
+    {
+      name: 'small-phone',
+      path: '/ru/',
+      width: 320,
+      height: 568,
+      theme: 'light',
+    },
+    { name: 'full-hd', path: '/', width: 1920, height: 1080, theme: 'dark' },
     // iPhone Duo CSS-pixel viewports.
     {
       name: 'duo-outer-portrait',
@@ -40,8 +45,6 @@ describe('HomePage visual regression', () => {
       width: 594,
       height: 368,
       theme: 'light',
-      // The ≤600 px layout is taller than the outer landscape screen.
-      allowVerticalScroll: true,
     },
     {
       name: 'duo-inner-landscape',
@@ -52,7 +55,7 @@ describe('HomePage visual regression', () => {
     },
   ] as const)(
     'matches $name snapshot',
-    async ({ name, path, width, height, theme, ...options }) => {
+    async ({ name, path, width, height, theme }) => {
       await page.viewport(width, height);
       document.body.style.margin = '0';
       const site = document.createElement('iframe');
@@ -61,10 +64,7 @@ describe('HomePage visual regression', () => {
       site.style.cssText = `display:block;border:0;width:${width}px;height:${height}px`;
       site.src = new URL(path, inject('siteUrl')).href;
       document.body.append(site);
-      await server.commands.prepareHomepage(
-        theme,
-        'allowVerticalScroll' in options,
-      );
+      await server.commands.prepareHomepage(theme);
       await expect(page.getByTestId('homepage')).toMatchScreenshot(
         `homepage-${name}`,
       );

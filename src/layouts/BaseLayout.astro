@@ -1,4 +1,5 @@
 ---
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
 import '@/styles/global.css';
 import './BaseLayout.css';
 import { siteMeta } from '@/config/site';
@@ -15,12 +16,10 @@ interface Props {
   lang?: Locale;
 }
 
-const { title = siteMeta.title, lang = 'en' }: Props = Astro.props;
+const { title = siteMeta.title, lang = defaultLocale }: Props = Astro.props;
 const t = messages[lang] ?? messages[defaultLocale];
-const canonicalUrl = new URL(
-  Astro.url.pathname === '/en/' ? '/' : Astro.url.pathname,
-  Astro.url,
-);
+const image = new URL(`/og/${lang}.png`, Astro.site ?? Astro.url).href;
+const imageAlt = `${t.title} — ${t.headline}`;
 ---
 
 <!doctype html>
@@ -46,11 +45,11 @@ const canonicalUrl = new URL(
     <meta name="yandex-verification" content={siteMeta.yandexVerification} />
 
     <!-- SEO components -->
-    <OpenGraph {title} />
-    <TwitterCard {title} />
+    <OpenGraph {title} {image} {imageAlt} description={t.description} />
+    <TwitterCard {title} {image} {imageAlt} description={t.description} />
     <JsonLD />
-    <link rel="canonical" href={canonicalUrl.href} />
-    <HreflangLinks lang={lang} />
+    <link rel="canonical" href={getAbsoluteLocaleUrl(lang)} />
+    <HreflangLinks />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <!-- Icons and manifest -->
@@ -74,7 +73,10 @@ const canonicalUrl = new URL(
       <slot name="controls" />
     </header>
     <main class="base-layout__main">
-      <slot />
+      <div class="base-layout__content">
+        <slot />
+      </div>
+      <slot name="main-end" />
     </main>
     <slot name="after-main" />
   </body>

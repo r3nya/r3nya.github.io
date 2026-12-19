@@ -33,6 +33,27 @@ describe('HomePage', () => {
       };
       expect(schema.sameAs).toEqual(t.links.map((link) => link.url));
 
+      const image = result
+        .querySelector('meta[property="og:image"]')
+        ?.getAttribute('content');
+      expect(new URL(image ?? '').pathname).toBe(`/og/${locale}.png`);
+      expect(
+        result
+          .querySelector('meta[name="twitter:image"]')
+          ?.getAttribute('content'),
+      ).toBe(image);
+      expect(html).toContain(
+        '<meta name="twitter:card" content="summary_large_image">',
+      );
+      for (const selector of [
+        'meta[property="og:image:alt"]',
+        'meta[name="twitter:image:alt"]',
+      ]) {
+        expect(result.querySelector(selector)?.getAttribute('content')).toBe(
+          `${t.title} — ${t.headline}`,
+        );
+      }
+
       const controls = result.querySelector('header.base-layout__controls');
       expect(controls).toBeTruthy();
       const main = result.querySelector('main');
@@ -59,10 +80,9 @@ describe('HomePage', () => {
         'hgroup > p.profile-header__headline',
       );
       expect(headline?.textContent?.trim()).toBe(t.headline);
-      expect(headline?.querySelector('[aria-hidden="true"]')?.textContent).toBe(
-        '👨‍💻',
-      );
-
+      expect(
+        main?.querySelector('.skyline__cat')?.getAttribute('aria-label'),
+      ).toBe(t.pause_cat);
       const nickname = result.querySelector('.profile-header__nickname');
       expect(nickname?.tagName).toBe('BUTTON');
       expect(nickname?.getAttribute('type')).toBe('button');

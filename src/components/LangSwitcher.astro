@@ -1,7 +1,8 @@
 ---
 import './LangSwitcher.css';
 import type { Locale } from '@/i18n/config';
-import { locales, defaultLocale } from '@/i18n/config';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { locales } from '@/i18n/config';
 import { messages } from '@/i18n/messages';
 
 interface Props {
@@ -30,7 +31,7 @@ const { current }: Props = Astro.props;
         ) : (
           <a
             class="lang-switcher__link control-highlight"
-            href={code === defaultLocale ? '/' : `/${code}/`}
+            href={getRelativeLocaleUrl(code)}
             lang={code}
             hreflang={code}
             data-lang={code}
