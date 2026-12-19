@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 19" fill="#282332">
+  <g class="skyline__tail">
+    <path d="M12 17v-2h4v-1h1v-1h1v-3h1V9h2v1h1v4h-1v1h-1v1h-1v1Z" />
+    <path fill="#ffae55" d="M14 16h4v-1h1v-1h1v-1h1v-3h-2v4h-1v1h-4Z" />
+    <path fill="#d57639" d="M19 11h2v1h-2zm-2 4h1v1h-1z" />
+  </g>
+  <path d="M3 9h12v6h1v3h-1v1H3v-1H2v-3h1Z" />
+  <path fill="#ffae55" d="M4 10h10v5h1v3H3v-3h1Z" />
+  <path fill="#fff4d8" d="M6 13h6v4h2v1H4v-1h2Z" />
+  <path d="M6 17h1v1H6zm5 0h1v1h-1Z" />
+  <g class="skyline__breath">
+    <path d="M4 8h10v4H4Z" />
+    <path fill="#fa7597" d="M4 10h10v2H4Z" />
+    <path fill="#ffed68" d="M8 12h2v1H8Z" />
+    <g class="skyline__head">
+      <path d="M2 0h2v1h1v1h8V1h1V0h2v4h1v6h-2v1H3v-1H1V4h1Z" />
+      <path fill="#ffae55" d="M3 1h1v2h10V1h1v4h1v4h-2v1H4V9H2V5h1Z" />
+      <path fill="#d57639" d="M7 3h1v2H7zm3 0h1v2h-1Z" />
+      <path fill="#fa7597" d="M3 2h1v2H3zm11 0h1v2h-1Z" />
+      <g class="skyline__face">
+        <path fill="#fff4d8" d="M6 9h1V8h4v1h1v1H6Z" />
+        <path d="M8 8h2v1H8zM0 7h3v1H0zm15 0h3v1h-3zM0 9h3v1H0zm15 0h3v1h-3z" />
+        <path fill="#fa7597" d="M3 8h2v1H3zm10 0h2v1h-2Z" />
+        <path class="skyline__eyes" d="M5 6h2v2H5zm6 0h2v2h-2Z" />
+      </g>
+    </g>
+  </g>
+</svg>
