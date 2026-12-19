@@ -66,6 +66,7 @@ pnpm run clean                # Remove dist/
 - Use `unknown` instead of `any`; type function parameters and return values explicitly.
 - Prefer interfaces for object shapes and type-safe contracts.
 - Keep client behavior in files under `src/scripts/`, connected with Astro's processed `<script src="...">` syntax.
+- Declare environment variables in `astro.config.mjs` under `env.schema`. Use `astro:env/server` or `astro:env/client`. Vite prefix-based exposure is disabled, including for `PUBLIC_` names.
 - Keep metadata in `site.ts` and localized strings in `i18n/messages.ts`.
 
 ## Languages and navigation
@@ -82,7 +83,7 @@ pnpm run clean                # Remove dist/
 - Use separate component CSS files imported from their Astro components, with BEM class names.
 - Prefer Tailwind utilities through `@apply` (including built-in logical utilities like `px-*`, `py-*`, `pbs-*`, `pbe-*`, `mbs-*`, `mbe-*`, `start-*`, `end-*`, `inset-x-*`, `inset-y-*`). Use custom CSS only where Tailwind has no direct utility, such as gradients, hard shadows, `clamp()`, and container definitions.
 - Component CSS imports `@import '../styles/global.css' reference;` to access tokens.
-- Tailwind v4 is loaded via `@import 'tailwindcss'` and its Vite plugin. Do not add a legacy Tailwind config or `@astrojs/tailwind`.
+- Astro inlines project styles into each generated HTML page. Tailwind v4 is loaded via `@import 'tailwindcss'` and its Vite plugin. Do not add a legacy Tailwind config or `@astrojs/tailwind`.
 - Use a `0.25rem` spacing scale for padding, margins, and gaps. Small optical corrections and decorative offsets can differ when visually justified.
 - Fonts come from the device's monospace stack (`font-monocode`); no external font downloads.
 - Supporting text uses `text-lg` (`1.125rem`); profile names remain larger. Preserve readable line height and check translated text on narrow screens.
@@ -101,7 +102,7 @@ pnpm run clean                # Remove dist/
 - Nickname tooltip uses a `<button type="button">` toggletip with hover/focus/click CSS; `nickname-tooltip.ts` syncs `aria-expanded` and supports Escape dismissal and restoration on re-entry/refocus.
 - Preserve semantic landmarks, skip navigation, visible keyboard focus, descriptive labels, and current/pressed state attributes.
 - Respect `prefers-reduced-motion` and verify both color themes.
-- The optional snow component is controlled by `PUBLIC_SNOW_FALL_ENABLED`; it is disabled by default and exposes a pause/resume toggle (`data-snow-toggle`) when enabled and motion is allowed.
+- The optional snow component uses the server-side boolean `PUBLIC_SNOW_FALL_ENABLED` at build time. It defaults to false (deployment enables it from Dec 15 through Jan 15 UTC) and exposes a pause/resume toggle (`data-snow-toggle`) when enabled and motion is allowed.
 
 ## Verification
 
